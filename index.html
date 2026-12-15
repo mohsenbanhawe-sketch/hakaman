@@ -227,7 +227,7 @@ const APP_URL=IN_CLAUDE?'https://claude.ai/artifact/GxiURnegZqcy4aihPtcsHB':loca
 let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const VERSION="1.4";document.getElementById("ver").textContent=VERSION;
+const VERSION="1.5";document.getElementById("ver").textContent=VERSION;
 if("serviceWorker"in navigator&&!IN_CLAUDE){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
@@ -337,7 +337,7 @@ function explainCard(H,W,C,pro){
 <li><b>«محتاج/ة يتسمع ويتطمن»</b> = الطرف ده مش مرتاح في الحتة دي زي شريكه، ومحتاج حد يسمعه ويطمّنه.</li></ul>`;
   const head=`<div class="card"><h2>افهم نتيجتك بالبلدي</h2>
 <p><b>درجتكم ${C.s}:</b> ${bandEg(C.s)}</p>${main}${read}`;
-  if(pro)return head+`<h3>قبل أي حاجة</h3><p>في إجابات بتقول إن الأولوية دلوقتي إنكم تقعدوا مع مختص الأول، قبل أي تمارين أو تنازلات. شوفوا صفحة «تحدث مع مختص».</p></div>`;
+  if(pro)return head+`<div class="card warn" style="margin:10px 0"><h3 style="margin-top:0">ليه «برنامج الـ 6 أسابيع» مش ظاهر؟</h3><p>في أول الاختبار كان فيه 6 أسئلة أمان (زي الخوف أو الأذى). لما أي طرف يجاوب «نعم» على أي سؤال منهم، التطبيق بيخفي برنامج التمارين والتنازلات <b>عن قصد</b>، لأن التمارين في الحالة دي ممكن تضر أكتر ما تنفع.</p><p>التطبيق ما بيقولش مين جاوب ولا جاوب على إيه، حفاظاً على السرية.</p><p><b>المطلوب دلوقتي:</b> قعدة مع مستشار علاقات زوجية أو مختص نفسي الأول، وهو اللي يحدد التمارين المناسبة ليكم. شوفوا صفحة «تحدث مع مختص» في الرئيسية.</p></div></div>`;
   const sec=(t,arr,k)=>arr.length?`<h3>${t}</h3><ul>${li(arr.map(d=>`<b>${d.n.replace(/ \(.*\)/,'')}:</b> ${TIPS[d.id][k]}`))}</ul>`:'';
   const first=hurtW.length>hurtH.length?'الزوج يبدأ':hurtH.length>hurtW.length?'الزوجة تبدأ':'أي واحد فيكم يبدأ';
   return head+
