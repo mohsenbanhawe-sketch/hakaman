@@ -227,7 +227,7 @@ const APP_URL=IN_CLAUDE?'https://claude.ai/artifact/GxiURnegZqcy4aihPtcsHB':loca
 let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const VERSION="1.6";document.getElementById("ver").textContent=VERSION;
+const VERSION="1.7";document.getElementById("ver").textContent=VERSION;
 if("serviceWorker"in navigator&&!IN_CLAUDE){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
@@ -351,7 +351,7 @@ sec('شغل مشترك على الاتنين',D.filter(d=>d.who==='b'&&d.avg<75)
 <li>اقعدوا اقروا النتيجة سوا من غير حساب ولا لوم. ابدأوا بجملة زي: «أنا شايف إنك مش مرتاح/ة في حاجات، وعايز/ة أسمعك»، مش بقايمة طلبات.</li>
 <li>ابدأوا «برنامج الـ 6 أسابيع» اللي تحت: أول أسبوعين تمرين واحد بس لكل واحد، و«قعدة الأسبوع» مع بعض. حاجة صغيرة مستمرة أحسن من حماس كبير ويطفي.</li>
 <li>كرروا الاختبار بعد ما تخلّصوا البرنامج (من 4 لـ 6 أسابيع)، وشوفوا الأرقام قربت من بعض ولا لأ.</li></ol>
-${C.s<60?'<p class="note">وبما إن درجتكم أقل من 60، فقعدة أو اتنين مع مستشار علاقات زوجية هيختصروا عليكم وقت كتير، ومفيش فيها أي عيب.</p>':''}
+${C.s<60?'<p class="note">درجتكم أقل من 60، فالبرنامج ده فرصتكم إنكم تصلّحوا بنفسكم. ولو بعد إعادة الاختبار الدرجة ما اتحسنتش، الذهاب لمستشار علاقات زوجية هيبقى لازم، ومفيش فيه أي عيب.</p>':''}
 <p class="note">﴿إِن يُرِيدَا إِصْلَاحًا يُوَفِّقِ اللَّهُ بَيْنَهُمَا﴾</p></div>`}
 
 /* ============ برنامج الـ 6 أسابيع (عامية مصرية) ============
@@ -430,6 +430,17 @@ ${side('h',false,'تمارين الزوج')}${side('w',true,'تمارين الز
 <li><b>التغيير بياخد وقت:</b> أول أسبوعين ممكن تحس إن مفيش حاجة اتغيرت، وده طبيعي. كمّل.</li>
 <li><b>لو حصل عنف أو إهانة جامدة:</b> وقّفوا البرنامج وكلّموا مختص فوراً.</li></ul></div>`}
 
+function firstTryCard(s){return`<div class="card warn"><h2>ابدأوا بنفسكم الأول</h2><p>النتيجة بتقول إن علاقتكم محتاجة شغل جد. التطبيق ده معمول علشان يديكم فرصة تصلّحوا بنفسكم وفي سرية تامة قبل ما الأمور تكبر.</p><ol><li>ابدأوا «برنامج الـ 6 أسابيع» اللي تحت من النهارده، بجد والتزام.</li><li>بعد 6 أسابيع (أو 4 على الأقل) اعملوا إعادة الاختبار.</li><li><b>لو الدرجة اتحسنت</b>: يبقى انتو على الطريق الصح. <b>ولو ما اتحسنتش</b>: الذهاب لمختص هيبقى ضروري ومش اختيار.</li></ol>${s<50?"<p><b>درجتكم في منطقة الخطر</b>، فلو تقدروا تقعدوا مع مختص بالتوازي مع البرنامج يبقى أحسن.</p>":""}<p class="note">ولو حصل قبل كده أي أذى أو إهانة جامدة أو بقى الطلاق على لسانكم، ما تستنوش: روحوا لمختص فوراً.</p></div>`}
+function verdictCard(prev,cur,first,n){const dl=cur.s-prev.s,sg=v=>(v>0?"+":"")+v,tot=cur.s-first.s;
+  const dd=prev.d&&cur.d?DOMS.map(d=>[d,cur.d[d.id]-prev.d[d.id]]).filter(a=>Math.abs(a[1])>=5).sort((a,b)=>b[1]-a[1]):[];
+  const ch=dd.length?`<h3>إيه اللي اتغير في كل جانب؟</h3><ul>${dd.map(([d,v])=>`<li>${v>0?"⬆️":"⬇️"} ${d.n.replace(/ \(.*\)/,"")}: <b>${sg(v)}</b></li>`).join("")}</ul>`:"";
+  const head=`<p style="font-size:1.1rem">المرة اللي فاتت: <b>${prev.s}</b> ← دلوقتي: <b>${cur.s}</b> (<b>${sg(dl)}</b>)</p>`;
+  const help=`<button class="b" onclick="viewHelp()">إزاي أختار مختص؟</button>`;
+  if(dl<=0||(n>=3&&tot<10))return`<div class="card warn" style="border-color:#c0392b"><h2>دلوقتي المختص بقى ضروري</h2>${head}${ch}<p>${dl<=0?"الدرجة ما اتحسنتش بعد البرنامج.":"بعد أكتر من محاولة، التحسن لسه بسيط."} ده معناه إن المشكلة أكبر من إن التمارين لوحدها تحلّها، وده مش عيب فيكم ولا فشل منكم. انتو جربتوا بنفسكم بأمانة، وده يحسب لكم.</p><p><b>الخطوة اللي جاية لازم تكون مستشار علاقات زوجية أو معالج نفسي</b>، أو حَكَم أمين من أهل كل واحد فيكم زي ما قالت الآية. والقعدة معاه سرية، ومش معناها إن حد فيكم «مريض» أو «غلطان»؛ معناها إنكم حريصين على بيتكم.</p>${help}</div>`;
+  if(dl>=5&&cur.s>=60)return`<div class="card" style="border:2px solid #1f8f4e"><h2>🎉 مبروك، التطبيق حقق هدفه</h2>${head}${ch}<p>الدرجة اتحسنت بشكل واضح. ده معناه إن التمارين اشتغلت، وإنكم قدرتوا تقرّبوا من بعض بنفسكم وتحافظوا على بيتكم.</p><ul><li>كمّلوا على العادات اللي اتعلمتوها، خصوصاً «قعدة الأسبوع».</li><li>البرنامج الجديد تحت بيركّز على الجوانب اللي لسه محتاجة شغل.</li><li>اعملوا إعادة الاختبار كل شهرين أو تلاتة للمتابعة.</li></ul><p class="note">﴿وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً﴾</p></div>`;
+  if(dl>=5)return`<div class="card"><h2>تحسن حقيقي، بس لسه الطريق طويل</h2>${head}${ch}<p>الدرجة اتحسنت بشكل واضح، وده معناه إن التمارين بتشتغل. بس لسه تحت 60.</p><p>كمّلوا دورة تانية 6 أسابيع بالبرنامج الجديد اللي تحت. <b>لو في المرة الجاية ما وصلتوش 60، المختص هيبقى ضروري.</b></p></div>`;
+  return`<div class="card warn"><h2>تحسن بسيط</h2>${head}${ch}<p>فيه تحسن، بس صغير. ممكن يكون الالتزام بالتمارين ما كانش كفاية، أو المشكلة محتاجة أكتر من كده.</p><p>جربوا دورة أخيرة 6 أسابيع بالتزام كامل. <b>لو الدرجة ما اتحسنتش بشكل واضح المرة الجاية، المختص هيبقى ضروري ومش اختيار.</b></p></div>`}
+
 function direction(id,H,W){
   const h=H.dom[id],w=W.dom[id],hc=h.c??h.t,wc=w.c??w.t,out=[];
   if(h.t>=75&&w.t>=75)out.push('متوازن وقوي — حافظا عليه.');
@@ -466,9 +477,11 @@ function viewHome(){
   <button class="b" onclick="viewCreate()">إنشاء جلسة ودعوة شريكي</button><button class="b s" onclick="viewJoin()">لديّ دعوة من شريكي</button></div>`;
   else{const st=x.stage==='invite'?'بانتظار أن تبدأ أسئلتك':x.stage==='done'?(x.peer?'النتيجة جاهزة':'أكملت إجاباتك — بانتظار كود شريكك'):`أجبت على ${Object.keys(x.ans).length} من ${x.qs.length||40}`;
     body=`<div class="card"><h2>جلستك الحالية</h2><p>دورك: <b>${ROLE[x.role]}</b><br>الحالة: ${st}</p><button class="b" onclick="resume()">متابعة</button></div>`}
-  const hist=S.history.length?`<div class="card"><h2>تقييماتك السابقة</h2>${S.history.map(h=>`<div class="hdr"><span>${h.date}</span><span class="pill" style="background:${band(h.s).c}">${h.s}</span></div>`).join('')}</div>`:'';
+  const hist=S.history.length?`<div class="card"><h2>تقييماتك السابقة</h2>${S.history.map((h,i)=>{const p=i?S.history[i-1].s:null,v=p==null?"":h.s-p;return`<div class="hdr"><span>${h.date}${v===""?"":` <span class="note">(${v>0?"⬆️ +"+v:v<0?"⬇️ "+v:"="})</span>`}</span><span class="pill" style="background:${band(h.s).c}">${h.s}</span></div>`}).join("")}</div>`:"";
+  const pd=progDay(),last=S.history[S.history.length-1];
+  const progHome=(pd!=null&&!last.pro&&!(x&&x.stage!=="done"))?(pd<28?`<div class="card"><h2>برنامج الـ 6 أسابيع</h2><p>انتو في <b>الأسبوع ${Math.floor(pd/7)+1}</b>. فاضل <b>${28-pd}</b> يوم وتقدروا تعيدوا الاختبار (والأفضل بعد ${42-pd} يوم).</p><div class="bar"><i style="width:${Math.round(pd/42*100)}%;background:var(--acc2)"></i></div>${x&&x.peer?`<button class="b s" onclick="viewResult()">افتح التمارين</button>`:""}</div>`:`<div class="card" style="border:2px solid var(--acc2)"><h2>جه وقت إعادة الاختبار</h2><p>عدّى ${pd} يوم من آخر نتيجة. اعملوا الاختبار تاني وشوفوا التمارين أثّرت قد إيه. لو الدرجة اتحسنت يبقى انتو على الطريق الصح، ولو ما اتحسنتش يبقى المختص هو الخطوة اللي جاية.</p>${x&&x.stage==="done"?`<button class="b" onclick="newAssessment()">ابدأ إعادة الاختبار</button>`:""}</div>`):"";
   const iosTip=IOS&&STANDALONE?`<p class="note">على آيفون: الروابط التي تصلك في واتساب تفتح في Safari لا في التطبيق. لذلك انسخ الرسالة كاملة والصقها هنا داخل التطبيق.</p>`:'';
-  view(`<h1>حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا</h1>${body}${iosTip}${hist}${installCard()}${shareAppCard()}
+  view(`<h1>حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا</h1>${progHome}${body}${iosTip}${hist}${installCard()}${shareAppCard()}
   <div class="card"><button class="b s" onclick="viewAbout()">المصادر العلمية وطريقة الحساب</button><button class="b s" onclick="viewHelp()">تحدث مع مختص</button><button class="b s" onclick="viewSettings()">الإعدادات والخصوصية</button></div>`)}
 function resume(){const x=S.session;if(x.stage==='invite')return viewInvite();if(x.stage==='safety')return viewSafety();if(x.stage==='q')return viewQ();viewDone()}
 function viewCreate(){view(`<h1>إنشاء جلسة</h1><div class="card"><p>من أنت؟</p><button class="b" onclick="create('h')">أنا الزوج</button><button class="b" onclick="create('w')">أنا الزوجة</button></div><button class="l" onclick="viewHome()">رجوع</button>`)}
@@ -540,7 +553,12 @@ async function doImport(){try{await importPeer($('#pc').value);viewDone()}catch(
 
 function viewResult(){const x=S.session,me=x.mine,pe=x.peer;const H=x.role==='h'?me:pe,W=x.role==='h'?pe:me;
   const C=couple(H,W),B=band(C.s);
-  if(!S.history.some(h=>h.sid===x.sid)){S.history.push({sid:x.sid,date:new Date().toLocaleDateString('ar-EG'),s:C.s});save()}
+  const pro=me.pro||pe.pro,davg=Object.fromEntries(DOMS.map(d=>[d.id,Math.round(((H.dom[d.id].t??0)+(W.dom[d.id].t??0))/2)]));
+  let ent=S.history.find(h=>h.sid===x.sid);
+  if(!ent){ent={sid:x.sid,date:new Date().toLocaleDateString("ar-EG")};S.history.push(ent)}
+  if(ent.s!==C.s||!ent.t||!ent.d||ent.pro!==pro){ent.s=C.s;ent.d=davg;ent.pro=pro;ent.t=ent.t||Date.now();save()}
+  const idx=S.history.indexOf(ent),prev=idx>0?S.history[idx-1]:null;
+  const verdict=prev&&!pro?verdictCard(prev,ent,S.history[0],idx+1):"";
   const ext=C.s<60||C.capped||me.pro||pe.pro||((H.dom.rp.t??100)<40&&(W.dom.rp.t??100)<40);
   const doms=DOMS.map(d=>{const t=Math.round(((H.dom[d.id].t??0)+(W.dom[d.id].t??0))/2);return`<div class="dom"><div class="hdr"><b style="color:var(--ink)">${d.n}</b><span>${t}</span></div><div class="bar"><i style="width:${t}%;background:${band(t).c}"></i></div><div class="dir">${direction(d.id,H,W)}</div></div>`}).join('');
   // خطتي: أضعف 3 محاور في سلوكي + أضعف محور في إحساسي
@@ -553,14 +571,15 @@ function viewResult(){const x=S.session,me=x.mine,pe=x.peer;const H=x.role==='h'
   <div class="card" style="text-align:center"><div class="gauge" style="background:conic-gradient(${B.c} ${C.s*3.6}deg,#eee 0)"><div style="color:${B.c}">${C.s}</div></div><span class="pill" style="background:${B.c}">${B.n}</span><p style="text-align:right">${B.t}</p>
   ${C.gap>15?`<p class="note" style="text-align:right">⚠️ يوجد اختلاف كبير بين نظرة كل منكما للعلاقة، وهذا بحد ذاته يحتاج إلى حوار هادئ.</p>`:''}
   ${C.capped?`<p class="note" style="text-align:right">⚠️ وُجدت مؤشرات احتقار أو سخرية في الخلاف، وهي أقوى منبئ بانهيار العلاقة في أبحاث غوتمان، لذا لم تتجاوز الدرجة 69.</p>`:''}</div>
-  ${ext?`<div class="card warn"><h2>يُنصح بقوة بمراجعة مختص</h2><p>النتيجة تشير إلى أن الدعم الخارجي سيساعدكما كثيراً: مستشار علاقات زوجية، أو حَكَم حكيم من أهل كل منكما كما أرشدت الآية الكريمة.</p></div>`:''}
+  ${verdict}${pro?`<div class="card warn"><h2>يُنصح بقوة بمراجعة مختص</h2><p>النتيجة تشير إلى أن الدعم الخارجي سيساعدكما كثيراً: مستشار علاقات زوجية، أو حَكَم حكيم من أهل كل منكما كما أرشدت الآية الكريمة.</p></div>`:(ext&&!prev)?firstTryCard(C.s):''}
   <div class="card"><h2>خريطة المحاور: من يبذل الجهد؟</h2>${doms}</div>
   ${explainCard(H,W,C,me.pro||pe.pro)}
   ${plan}${spirit}
   <div class="card"><p>لا توجد علاقة زوجية بلا خلاف؛ فالأبحاث تُظهر أن نحو 69% من مشكلات الأزواج دائمة تُدار ولا تُحل، والشيطان حريص على التفريق بين الزوجين. فالنجاح هو حسن إدارة الخلاف، لا غيابه.</p>
   <p class="note">هذه نتيجة إرشادية تقريبية، وليست تشخيصاً. المختص يرى ما لا تراه الأسئلة.</p></div>
-  <button class="b s" onclick="newAssessment()">تقييم جديد (بعد 4–6 أسابيع)</button><button class="l" onclick="viewHome()">الرئيسية</button>`)}
-function newAssessment(){ask('سيبدأ تقييم جديد بأسئلة مختلفة، ويحتاج دعوة جديدة لشريكك. تبقى نتيجتك السابقة في السجل. متابعة؟',async()=>{S.session=null;await save();viewHome()})}
+  <button class="b s" onclick="newAssessment()">إعادة الاختبار (بعد ما تخلّصوا البرنامج)</button><button class="l" onclick="viewHome()">الرئيسية</button>`)}
+function progDay(){const e=S.history[S.history.length-1];return e&&e.t?Math.floor((Date.now()-e.t)/864e5):null}
+function newAssessment(){const d=progDay();ask((d!=null&&d<28?`لسه ما عدّاش غير ${d} يوم من آخر نتيجة. التمارين محتاجة 4 أسابيع على الأقل علشان يبان أثرها، ولو عدتوا بدري ممكن الدرجة ما تتغيرش وده مش هيبقى حكم عادل. `:"")+'سيبدأ تقييم جديد بأسئلة مختلفة، ويحتاج دعوة جديدة لشريكك. تبقى نتيجتك السابقة في السجل. متابعة؟',async()=>{S.session=null;await save();viewHome()})}
 
 function viewHelp(){view(`<h1>تحدث مع مختص</h1><div class="card"><p>التطبيق يقرّب الصورة ويوضح المسافة، لكن المختص يرى ما لا تراه الأسئلة.</p><h3>كيف تختار مستشاراً؟</h3><ul><li>متخصص معتمد في الإرشاد الأسري أو العلاج الزوجي.</li><li>يسمع الطرفين بحياد ولا ينحاز.</li><li>يفضّل من لديه تدريب في أساليب مثبتة علمياً مثل منهج غوتمان أو العلاج المرتكز على العاطفة (EFT).</li><li>يحفظ السرية.</li></ul><h3>في حالات الخطر أو العنف</h3>${HOTLINES}</div><button class="b s" onclick="viewHome()">رجوع</button>`)}
 function viewAbout(){view(`<h1>المصادر وطريقة الحساب</h1><div class="card"><h2>الأساس العلمي</h2><ul>
