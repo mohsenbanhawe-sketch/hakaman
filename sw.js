@@ -1,5 +1,5 @@
 // يحفظ ملفات التطبيق فقط ليعمل بدون إنترنت. لا يرى بياناتك ولا يرسلها لأي مكان.
-const C = 'hakaman-v7';
+const C = 'hakaman-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 // cache:'reload' يتخطى ذاكرة المتصفح المؤقتة علشان نحفظ أحدث نسخة فعلاً
 self.addEventListener('install', e => {
