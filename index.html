@@ -228,7 +228,7 @@ const APP_URL=IN_CLAUDE?'https://claude.ai/artifact/GxiURnegZqcy4aihPtcsHB':loca
 let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const VERSION="2.0";document.getElementById("ver").textContent=VERSION;
+const VERSION="2.1";document.getElementById("ver").textContent=VERSION;
 if("serviceWorker"in navigator&&!IN_CLAUDE){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
@@ -552,7 +552,7 @@ async function viewDone(){const x=S.session;let mine='';
   view(`<h1>أكملت إجاباتك ✓</h1>${inc}${mine}${peer}<button class="l" onclick="viewHome()">الرئيسية</button>`)}
 async function doImport(){try{const had=!!S.session.peer;await importPeer($('#pc').value);had?viewResult():viewDone()}catch(e){$('#err').textContent=typeof e==='string'?e:'الكود غير صحيح.'}}
 
-function viewResult(){const x=S.session,me=x.mine,pe=x.peer;const H=x.role==='h'?me:pe,W=x.role==='h'?pe:me;
+function viewResult(){const x=S.session,me=x.mine,pe=x.peer;{const sp=(x.safety||[]).some(v=>v===true);if(!!me.pro!==sp){me.pro=sp;save()}}const H=x.role==='h'?me:pe,W=x.role==='h'?pe:me;
   const C=couple(H,W),B=band(C.s);
   const pro=me.pro||pe.pro,davg=Object.fromEntries(DOMS.map(d=>[d.id,Math.round(((H.dom[d.id].t??0)+(W.dom[d.id].t??0))/2)]));
   let ent=S.history.find(h=>h.sid===x.sid);
@@ -574,7 +574,7 @@ function viewResult(){const x=S.session,me=x.mine,pe=x.peer;const H=x.role==='h'
   ${C.capped?`<p class="note" style="text-align:right">⚠️ وُجدت مؤشرات احتقار أو سخرية في الخلاف، وهي أقوى منبئ بانهيار العلاقة في أبحاث غوتمان، لذا لم تتجاوز الدرجة 69.</p>`:''}</div>
   ${verdict}${pro?`<div class="card warn"><h2>يُنصح بقوة بمراجعة مختص</h2><p>النتيجة تشير إلى أن الدعم الخارجي سيساعدكما كثيراً: مستشار علاقات زوجية، أو حَكَم حكيم من أهل كل منكما كما أرشدت الآية الكريمة.</p></div>`:(ext&&!prev)?firstTryCard(C.s):''}
   <div class="card"><h2>خريطة المحاور: من يبذل الجهد؟</h2>${doms}</div>
-  ${explainCard(H,W,C,me.pro||pe.pro)}
+  ${explainCard(H,W,C,me.pro||pe.pro)}${(!me.pro&&pe.pro)?`<div class="card"><h2>إجاباتك انت سليمة ✓</h2><p>إجابات الأمان على الموبايل ده كلها «لا». البرنامج مستخبي بسبب آخر نتيجة وصلتك من ${ROLE[other(x.role)]}. لو ${ROLE[other(x.role)]} راجع إجاباته وحفظها، يبعتلك نتيجته من جديد (من الرئيسية ← «متابعة» ← «أرسل نتيجتك»)، وانت الصق الرسالة كاملة هنا:</p><textarea id="pc"></textarea><p class="note" id="err"></p><button class="b" onclick="doImport()">تحديث نتيجة ${ROLE[other(x.role)]}</button></div>`:''}
   ${plan}${spirit}
   <div class="card"><p>لا توجد علاقة زوجية بلا خلاف؛ فالأبحاث تُظهر أن نحو 69% من مشكلات الأزواج دائمة تُدار ولا تُحل، والشيطان حريص على التفريق بين الزوجين. فالنجاح هو حسن إدارة الخلاف، لا غيابه.</p>
   <p class="note">هذه نتيجة إرشادية تقريبية، وليست تشخيصاً. المختص يرى ما لا تراه الأسئلة.</p></div>
