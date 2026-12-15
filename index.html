@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6f4526">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حَكَمًا">
+<title>حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا</title>
+<meta name="claude:search" content="تطبيق عربي سري لتقييم جودة العلاقة الزوجية، يجيب فيه الزوج والزوجة كل على هاتفه عن أسئلة مستوحاة من أبحاث العلاقات الزوجية. يتبادلان كوداً مشفراً لتظهر درجة العلاقة بالألوان وخريطة المحاور وخطة تمارين لكل طرف. استبيان زوجي، اختبار توافق، استشارة أسرية.">
+<style>.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}.dlg .card{max-width:440px;width:100%}</style>
+<style>
+:root{--bg:#f7f3ec;--card:#fff;--ink:#2b2622;--mut:#7a6f64;--acc:#6f4526;--acc2:#b07c45;--line:#e6ddd0;--soft:#f3e6d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif;line-height:1.85;font-size:17px}
+#app{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:1.45rem;margin:.3em 0;color:var(--acc);text-align:center}
+h2{font-size:1.2rem;margin:.2em 0 .5em;color:var(--acc)}
+h3{font-size:1.05rem;margin:.6em 0 .2em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+.aya{font-size:1.3rem;text-align:center;color:var(--acc);line-height:2.1}
+.src{display:block;text-align:center;font-size:.85rem;color:var(--mut)}
+.note{color:var(--mut);font-size:.9rem}
+button{font:inherit;cursor:pointer}
+.b{display:block;width:100%;padding:13px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:1.05rem;margin:8px 0}
+.b:disabled{opacity:.45;cursor:default}
+.s{background:#fff;color:var(--acc);border:1.5px solid var(--acc)}
+.l{background:none;border:0;color:var(--acc);text-decoration:underline;padding:6px;font-size:.95rem}
+.opt{display:block;width:100%;text-align:right;padding:12px 14px;margin:7px 0;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:1rem}
+.opt.sel{background:var(--soft);border-color:var(--acc);font-weight:600}
+textarea{width:100%;font-family:inherit;min-height:110px;border-radius:10px;border:1px solid var(--line);padding:8px;font-size:.8rem;word-break:break-all}
+input[type=password],input[type=tel]{font-size:1.6rem;letter-spacing:.4em;text-align:center;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line)}
+.prog{height:8px;background:var(--line);border-radius:4px;margin:6px 0 14px}.prog>i{display:block;height:100%;background:var(--acc2);border-radius:4px}
+.gauge{width:200px;height:200px;border-radius:50%;margin:10px auto;display:grid;place-items:center}
+.gauge>div{width:158px;height:158px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:2.7rem;font-weight:700}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:4px 0}.bar>i{display:block;height:100%}
+.dom{padding:10px 0;border-bottom:1px solid var(--line)}.dom:last-child{border:0}
+.dir{font-size:.92rem;color:var(--acc)}
+.warn{background:#fdf0ee;border-color:#e3a79f}
+.pill{display:inline-block;padding:2px 12px;border-radius:20px;color:#fff;font-weight:600}
+label.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+label.chk input{margin-top:.55em;width:20px;height:20px;flex:none}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.yn{display:flex;gap:8px;margin:4px 0 12px}.yn .opt{text-align:center;margin:0}
+ul{padding-inline-start:20px;margin:.3em 0}
+.hdr{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============ أدوات ============ */
+const $=s=>document.querySelector(s);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64u=buf=>{let s='';new Uint8Array(buf).forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const jb=o=>b64u(enc.encode(JSON.stringify(o)));
+const bj=s=>JSON.parse(dec.decode(ub64u(s)));
+const rnd=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const view=h=>{$('#app').innerHTML=h;window.scrollTo(0,0)};
+const ROLE={h:'الزوج',w:'الزوجة'};
+const other=r=>r==='h'?'w':'h';
+const LIK=['أبداً','نادراً','أحياناً','غالباً','معظم الوقت','دائماً'];
+const AYA='﴿وَإِنْ خِفْتُمْ شِقَاقَ بَيْنِهِمَا فَابْعَثُوا حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا إِن يُرِيدَا إِصْلَاحًا يُوَفِّقِ اللَّهُ بَيْنَهُمَا﴾';
+
+/* ============ المحاور ============ id, الاسم, الوزن%, عدد البنود في الجلسة */
+const DOMS=[['lm','خرائط الحب (معرفة عالم الشريك)',7,3],['fa','المودة والإعجاب والتقدير',10,3],['tt','التوجه نحو الشريك والاستجابة له',9,3],['cf','إدارة الخلاف (الفرسان الأربعة)',15,4],['rp','الإصلاح والتهدئة بعد الخلاف',8,3],['es','الأمان العاطفي والقرب',10,3],['tc','الثقة والالتزام',10,3],['in','العلاقة الحميمة والحنان',8,3],['pt','الشراكة: الأدوار والمال والأبناء',8,3],['ef','الأسرة الممتدة والحدود',5,2],['mv','المعنى المشترك والرضا العام',10,2]].map(([id,n,w,k])=>({id,n,w,k}));
+const DN=Object.fromEntries(DOMS.map(d=>[d.id,d]));
+
+/* ============ بنك الأسئلة ============
+ [id, محور, دور b/h/w, نوع e=إحساس c=سلوك ذاتي, معكوس, [صيغ متكافئة], صيغة التحقق المعاكسة] */
+const RAW=[
+['lm1','lm','b','e',0,['أشعر أن شريكي يعرف ما يشغل بالي هذه الأيام.','يدرك شريكي جيداً ما يقلقني وما يفرحني في الفترة الحالية.']],
+['lm2','lm','b','e',0,['أشعر أن شريكي مهتم بمعرفة أحلامي وطموحاتي.','يسألني شريكي عن أمنياتي وما أتمنى تحقيقه في حياتي.']],
+['lm3','lm','b','e',1,['أشعر أن شريكي لم يعد يعرفني كما كان في بداية زواجنا.','أحس أن بيننا غربة، وأن شريكي لا يعرف تفاصيل عالمي.']],
+['lm4','lm','b','c',0,['أعرف أسماء أصدقاء شريكي المقربين وأخبارهم.','أستطيع أن أذكر أهم الأشخاص في حياة شريكي حالياً.']],
+['lm5','lm','b','c',0,['أسأل شريكي عن يومه وأهتم بالتفاصيل.','أبادر بسؤال شريكي عما حدث معه اليوم وأستمع للتفاصيل.'],'نادراً ما أسأل شريكي عن تفاصيل يومه.'],
+['lm6','lm','b','c',0,['أعرف ما الذي يضغط على شريكي في الوقت الحالي.','أستطيع أن أحدد أكبر مصدر ضغط في حياة شريكي الآن.']],
+
+['fa1','fa','b','e',0,['أشعر أن شريكي يحترمني حتى عندما نختلف.','يعاملني شريكي باحترام حتى في لحظات الخلاف.'],'أشعر أن شريكي يقلل من شأني عندما نختلف.'],
+['fa2','fa','b','e',0,['أشعر بأن شريكي فخور بي.','يتحدث شريكي عني أمام الآخرين بفخر وتقدير.']],
+['fa3','fa','b','e',0,['يعبّر شريكي عن تقديره لما أقدمه للأسرة.','أسمع من شريكي كلمات شكر على ما أبذله.']],
+['fa4','fa','b','c',0,['أشكر شريكي بالكلام على أشياء صغيرة يفعلها.','أعبّر لشريكي عن امتناني لتفاصيل يومية يقدمها.']],
+['fa5','fa','b','c',0,['أتذكر صفات شريكي الجميلة حتى في لحظات غضبي منه.','حتى وقت الضيق، أستحضر ما أحبه في شريكي.']],
+['fa6','fa','b','c',1,['أركز على عيوب شريكي أكثر من مميزاته.','ألاحظ أخطاء شريكي أسرع بكثير مما ألاحظ إحسانه.']],
+
+['tt1','tt','b','e',0,['عندما أحاول لفت انتباه شريكي لشيء ما، يستجيب لي.','إذا شاركت شريكي خبراً أو تعليقاً عابراً، يتفاعل معي.']],
+['tt2','tt','b','e',1,['أشعر أن الهاتف أو العمل يأخذ شريكي مني.','يكون شريكي حاضراً بجسده غائباً بانتباهه عني.']],
+['tt3','tt','b','e',0,['نقضي وقتاً ممتعاً معاً بانتظام.','لدينا أوقات مشتركة نستمتع فيها بصحبة بعضنا.']],
+['tt4','tt','b','c',0,['عندما يحدثني شريكي أترك ما في يدي وأنظر إليه.','أنصت لشريكي باهتمام حقيقي بدلاً من الانشغال بهاتفي.'],'أستمر في النظر إلى هاتفي بينما يحدثني شريكي.'],
+['tt5','tt','b','c',0,['أبادر بأفعال صغيرة تسعد شريكي دون أن يطلب.','أفاجئ شريكي بلفتات بسيطة تُدخل السرور عليه.']],
+['tt6','tt','b','c',1,['أتجاهل محاولات شريكي للحديث أو المزاح عند انشغالي.','أرد على مبادرات شريكي ببرود أو بكلمة مقتضبة.']],
+
+['cf1','cf','b','e',1,['أشعر أن شريكي يسخر مني أو يحتقرني.','ألمس في كلام شريكي أو نظراته استهزاءً بي.']],
+['cf2','cf','b','e',1,['يبدأ شريكي النقاش باتهام أو لوم.','يفتح شريكي المواضيع الحساسة بنبرة هجومية.']],
+['cf3','cf','b','e',0,['أستطيع أن أختلف مع شريكي دون أن أخاف من ردة فعله.','أعبّر عن رأي مخالف لشريكي بطمأنينة.']],
+['cf4','cf','b','c',1,['عندما نختلف، أسخر من شريكي أو أتهكم عليه.','في لحظات الخلاف، يخرج مني كلام فيه استهزاء أو تقليل من شريكي.']],
+['cf5','cf','b','c',1,['أنتقد شخصية شريكي لا تصرفه («أنت دائماً...»، «أنت أبداً...»).','أستخدم كلمات مثل «أنت دائماً» و«أنت لا» عند الخلاف.']],
+['cf6','cf','b','c',1,['عندما يشتكي شريكي، أسارع بالدفاع عن نفسي بدل الاستماع.','أبرر موقفي فوراً كلما عاتبني شريكي.']],
+['cf7','cf','b','c',0,['أعترف بخطئي أمام شريكي عندما أخطئ.','أتحمل جزءاً من المسؤولية في خلافاتنا.'],'نادراً ما أعترف لشريكي بأنني أخطأت.'],
+
+['rp1','rp','b','e',0,['عندما يحتد النقاش، يحاول شريكي التهدئة أو الاعتذار.','يبادر شريكي بإصلاح الموقف بعد الشجار.']],
+['rp2','rp','b','e',1,['أثناء الخلاف يتسارع قلبي ولا أستطيع التفكير بهدوء.','في الشجار أشعر أنني أغرق في انفعالي وأفقد السيطرة.']],
+['rp3','rp','b','e',0,['نتصالح بعد الخلاف خلال وقت قصير.','لا يطول الخصام بيننا بعد أي شجار.']],
+['rp4','rp','b','c',0,['عندما يحاول شريكي التهدئة أثناء الخلاف، أتقبل محاولته.','أستجيب لاعتذار شريكي أو مزاحه وقت التوتر.']],
+['rp5','rp','b','c',0,['أطلب استراحة قصيرة عندما يخرج النقاش عن السيطرة، ثم أعود لاستكماله.','أوقف النقاش بهدوء عند الانفعال وأتفق على استكماله لاحقاً.']],
+['rp6','rp','b','c',1,['أقاطع شريكي أياماً بعد الخلاف.','ألجأ إلى الصمت العقابي لفترة طويلة بعد الشجار.']],
+
+['es1','es','b','e',0,['إذا احتجت شريكي عاطفياً، أثق أنه سيكون حاضراً.','أعرف أن شريكي سيقف بجانبي في أوقاتي الصعبة.']],
+['es2','es','b','e',0,['أشعر بالأمان عندما أعبّر لشريكي عن ضعفي أو خوفي.','أستطيع أن أشكو همّي أمام شريكي دون أن أشعر بالحرج.']],
+['es3','es','b','e',1,['أشعر بالوحدة رغم وجود شريكي بجانبي.','أحس بالوحدة داخل هذا الزواج.']],
+['es4','es','b','c',0,['أطمئن شريكي وأواسيه عندما يكون حزيناً أو قلقاً.','أكون سنداً لشريكي حين يمر بضيق.']],
+['es5','es','b','c',0,['أعبّر لشريكي عن احتياجي العاطفي بوضوح وهدوء.','أخبر شريكي بما أحتاجه منه بدلاً من انتظار أن يخمّن.']],
+['es6','es','b','c',1,['عندما يقترب مني شريكي ليشكو، أنسحب أو أغيّر الموضوع.','أتهرب من الأحاديث العاطفية العميقة مع شريكي.']],
+
+['tc1','tc','b','e',0,['أثق بشريكي ثقة كاملة.','أشعر بالاطمئنان لصدق شريكي وأمانته.']],
+['tc2','tc','b','e',0,['أشعر أن شريكي ملتزم بإنجاح زواجنا على المدى البعيد.','أثق أن شريكي يرى مستقبله معي.']],
+['tc3','tc','b','e',1,['أفكر أحياناً أن حياتي ستكون أفضل بدون هذا الزواج.','تراودني فكرة الانفصال بشكل متكرر.']],
+['tc4','tc','b','c',0,['أفي بوعودي لشريكي مهما كانت صغيرة.','يستطيع شريكي الاعتماد على وعودي.']],
+['tc5','tc','b','c',0,['أحرص على الشفافية مع شريكي في أموري المهمة.','لا أخفي عن شريكي أموراً تمس حياتنا المشتركة.'],'أخفي عن شريكي أموراً مهمة تمس حياتنا.'],
+['tc6','tc','b','c',0,['أقدّم مصلحة زواجنا على رغباتي الشخصية أحياناً.','أضحّي ببعض راحتي من أجل استقرار بيتنا.']],
+
+['in1','in','b','e',0,['أشعر بالرضا عن العلاقة الحميمة بيننا.','تلبي العلاقة الحميمة بيننا احتياجي.']],
+['in2','in','b','e',0,['يعبّر شريكي عن حبه بالكلمة واللمسة.','أشعر بدفء شريكي وحنانه في تعامله اليومي معي.']],
+['in3','in','b','e',1,['أشعر بالرفض أو البرود في علاقتنا الخاصة.','تمر فترات طويلة من الجفاء الجسدي بيننا.']],
+['in4','in','b','c',0,['أبادر بالتعبير عن الحب والحنان لشريكي.','أحرص على اللمسة الحانية والكلمة الطيبة مع شريكي.']],
+['in5','in','b','c',0,['أهتم بمظهري ونظافتي ورائحتي من أجل شريكي.','أتزيّن لشريكي كما كنت أفعل في بداية زواجنا.']],
+['in6','in','b','c',0,['أتحدث مع شريكي بلطف عن احتياجاتنا الخاصة.','أستطيع مناقشة علاقتنا الحميمة مع شريكي دون حرج أو جرح.']],
+
+['pt1','pt','b','e',0,['أشعر بالعدل في توزيع مسؤوليات البيت والأبناء.','توزيع الأعباء بيننا منصف من وجهة نظري.']],
+['pt2','pt','b','e',0,['نتفق على طريقة إدارة المال في بيتنا.','لا يسبب المال خلافات متكررة بيننا.']],
+['pt3','pt','b','e',0,['نتخذ القرارات المهمة معاً بالتشاور.','يشاورني شريكي في القرارات التي تخص أسرتنا.']],
+['pt4','pt','b','c',0,['أقوم بنصيبي من مسؤوليات البيت دون أن يُطلب مني.','أبادر بالمساعدة في شؤون البيت والأبناء.']],
+['pt5','pt','b','c',0,['أحترم ميزانية الأسرة ولا أنفق بما يرهقها.','أراعي الوضع المادي للأسرة في نفقاتي.']],
+['pt6','pt','b','c',0,['أتفق مع شريكي على أسلوب واحد في تربية الأبناء أمامهم.','لا نختلف أمام أبنائنا على قواعد التربية.']],
+
+['ef1','ef','b','e',0,['يحترم شريكي أهلي ويحسن معاملتهم.','أشعر أن شريكي يقدّر عائلتي.']],
+['ef2','ef','b','e',1,['تتدخل أسرة أحدنا في حياتنا بما يسبب المشاكل.','تدخلات الأهل مصدر توتر في بيتنا.']],
+['ef3','ef','b','e',0,['أشعر أن شريكي يقدّمني ويحميني من تدخلات أهله.','عندما يحدث خلاف مع أهل شريكي، يقف شريكي بإنصاف.']],
+['ef4','ef','b','c',0,['أحترم أهل شريكي وأحسن معاملتهم.','أتعامل مع عائلة شريكي بلطف حتى لو اختلفت معهم.']],
+['ef5','ef','b','c',0,['لا أنقل أسرار بيتنا وخلافاتنا لأهلي.','أحفظ خصوصية خلافاتنا ولا أشكو شريكي لأهلي.']],
+['ef6','ef','b','c',0,['أوازن بين برّي بأهلي وحق بيتي وشريكي.','لا يطغى ارتباطي بأهلي على حق شريكي.']],
+
+['mv1','mv','b','e',0,['لو عاد بي الزمن لاخترت شريكي مرة أخرى.','أشعر بالسعادة لأنني اخترت شريكي.']],
+['mv2','mv','b','e',0,['بشكل عام، أشعر بالسعادة في زواجي.','إذا قيّمت زواجي بشكل عام، فهو زواج سعيد.']],
+['mv3','mv','b','e',0,['نتشارك القيم والأهداف الكبرى في حياتنا.','لدينا رؤية مشتركة لما نريده لأسرتنا.']],
+['mv4','mv','b','c',0,['أحرص على عبادات أو عادات مشتركة مع شريكي (صلاة، دعاء، نزهة أسبوعية).','لدينا عادات مشتركة نحافظ عليها وتقرّبنا من بعض.']],
+['mv5','mv','b','c',0,['أدعم أحلام شريكي وأساعده على تحقيقها.','أشجع شريكي على تحقيق طموحاته حتى لو كلفني ذلك جهداً.']],
+['mv6','mv','b','c',0,['أعمل على تحسين نفسي من أجل علاقتنا.','أراجع نفسي وأحاول تطوير تعاملي مع شريكي.']],
+
+/* أسئلة خاصة بالزوج */
+['h1','cf','h','c',0,['عندما تقترح زوجتي رأياً مختلفاً، آخذه بجدية وأعدّل قراري أحياناً.','أقبل تأثير زوجتي في قراراتنا ولا أعتبر ذلك ضعفاً.']],
+['h2','rp','h','c',1,['عندما يحتد النقاش أنسحب أو أصمت تماماً.','أتعامل مع شكوى زوجتي بالصمت أو مغادرة المكان.']],
+['h3','fa','h','c',0,['أعبّر لزوجتي بالكلام عن تقديري لما تقدمه.','أمدح زوجتي وأشكرها بكلمات صريحة.']],
+['h4','tt','h','c',1,['ضغوط العمل والمسؤولية المادية تجعلني بعيداً عن البيت نفسياً.','أعود للبيت مشغول الذهن فلا أعطي زوجتي انتباهي.']],
+['h5','es','h','c',0,['أستمع لزوجتي حين تشكو دون أن أسارع بتقديم الحلول.','أفهم أن زوجتي أحياناً تحتاج من يسمعها لا من يحل مشكلتها.']],
+['h6','pt','h','c',0,['أشارك زوجتي عبء تذكّر وتنظيم شؤون البيت والأبناء.','لا أترك لزوجتي وحدها مهمة التخطيط لاحتياجات البيت.']],
+['h7','fa','h','e',0,['تشعرني زوجتي بأنني محترم ومقدَّر في بيتي.','أشعر بتقدير زوجتي لجهدي ومسؤوليتي.']],
+['h8','cf','h','e',1,['تبدأ زوجتي الحديث عن المشاكل بالنقد والاتهام.','أشعر أن زوجتي تهاجمني كلما فتحت موضوعاً.']],
+/* أسئلة خاصة بالزوجة */
+['w1','cf','w','c',1,['أبدأ الحديث عن المشكلة بنقد أو اتهام بدلاً من وصف ما أحتاجه.','أفتح مواضيع الخلاف مع زوجي بنبرة غاضبة.']],
+['w2','pt','w','e',1,['أشعر أنني أحمل وحدي عبء تذكّر وتنظيم شؤون البيت.','أتحمل وحدي التفكير والتخطيط لكل احتياجات الأسرة.']],
+['w3','rp','w','c',0,['عندما يحاول زوجي التهدئة أو المزاح وقت الخلاف، أتقبل محاولته.','أعطي زوجي فرصة لإصلاح الموقف حين يحاول.']],
+['w4','es','w','c',0,['أخبر زوجي بما يسعدني بدلاً من انتظار أن يفهمه وحده.','أصرّح لزوجي باحتياجاتي ولا أتوقع منه قراءة أفكاري.']],
+['w5','fa','w','c',0,['أعبّر لزوجي عن احترامي وتقديري لجهده.','أُشعر زوجي بأنه مقدَّر ومحترم في بيته.']],
+['w6','es','w','e',0,['أشعر أن زوجي يسمعني ويفهم مشاعري.','يُنصت لي زوجي باهتمام حين أتحدث عما يضايقني.']],
+['w7','cf','w','c',1,['أقارن زوجي بغيره من الرجال أمامه.','ألوم زوجي بمقارنته بغيره.']],
+['w8','tt','w','e',0,['يشاركني زوجي وقته واهتمامه بعد يوم العمل.','يخصص لي زوجي وقتاً رغم انشغاله.']]
+];
+const BANK=RAW.map(a=>({id:a[0],d:a[1],r:a[2],t:a[3],rev:!!a[4],v:a[5],rv:a[6]||null}));
+/* أسئلة مواقف (اختيار من متعدد) */
+BANK.push(
+{id:'s1',d:'cf',r:'b',t:'c',v:['عاد شريكك متعباً وقال بحدة: «البيت فوضى!» — ماذا تفعل غالباً؟'],mc:[['أرد بأن عنده هو عيوباً أكثر',0],['أدافع وأشرح أنني كنت مشغولاً',1],['أصمت وأتجاهله',1],['أقول: «يبدو أن يومك كان صعباً، ارتح وسنرتب معاً»',5]]},
+{id:'s2',d:'cf',r:'b',t:'c',v:['اختلفتما حول قرار مالي مهم. ما الأقرب لتصرفك؟'],mc:[['أصر على رأيي حتى يتراجع',1],['أتهمه بعدم المسؤولية',0],['أقول «افعل ما تريد» وأنسحب غاضباً',1],['أسأله عن أسبابه وأبحث معه عن حل وسط',5]]},
+{id:'s3',d:'rp',r:'b',t:'c',v:['بعد شجار حاد مرّت ساعات. ما الأقرب لما تفعله؟'],mc:[['أنتظر أن يبادر هو مهما طال الوقت',1],['أتصرف وكأن شيئاً لم يحدث دون أي حديث',2],['أبادر بكلمة لطيفة أو اعتذار عن نصيبي من الخطأ',5],['أذكّره بكل أخطائه السابقة',0]]},
+{id:'s4',d:'es',r:'b',t:'c',v:['أخبرك شريكك أنه حزين بسبب مشكلة في عمله. ماذا تفعل غالباً؟'],mc:[['أقول له: لا تكبّر الموضوع',1],['أعطيه حلاً سريعاً وأنتقل لموضوع آخر',2],['أنصت وأسأله عن شعوره وأطمئنه',5],['أنشغل بشيء آخر',0]]}
+);
+
+const SAFETY=['هل تشعر بالخوف من شريكك أو من ردة فعله؟','هل تعرضت لإيذاء جسدي من شريكك (ضرب، دفع، خنق) خلال السنة الأخيرة؟','هل هددك شريكك بالإيذاء أو بأخذ الأبناء أو بالفضيحة؟','هل يتحكم شريكك في هاتفك أو مالك أو خروجك أو تواصلك مع أهلك بشكل يضيّق عليك؟','هل تُجبَر على أمور لا تريدها بالقوة أو التهديد؟','هل راودتك أفكار بإيذاء نفسك أو إنهاء حياتك بسبب ما تمر به؟'];
+
+/* ============ التمارين ============ c: لمن عليه زيادة العطاء، e: لمن يحتاج أن يعبّر عن احتياجه */
+const EX={
+lm:{c:['أسئلة خرائط الحب','مرة أسبوعياً اسأل شريكك 3 أسئلة مفتوحة عن عالمه (ما أكثر ما يقلقك هذا الأسبوع؟ ما حلم تتمنى تحقيقه هذا العام؟ من أقرب أصدقائك الآن ولماذا؟) واستمع دون مقاطعة. — غوتمان'],e:['افتح نافذة على عالمك','أخبر شريكك كل مساء بشيء أسعدك وشيء ضايقك اليوم، فالمعرفة تُبنى من الطرفين.']},
+fa:{c:['ثلاث تقديرات يومياً','لاحظ كل يوم ثلاثة أشياء طيبة يفعلها شريكك واشكره على واحدة منها على الأقل بكلمات محددة: «شكراً لأنك...». — غوتمان'],e:['اطلب التقدير بلطف','قل لشريكك: «أسعدني جداً عندما...» بدلاً من «أنت لا تقدّر شيئاً».']},
+tt:{c:['التوجه نحو الشريك','عندما يبادر شريكك بكلمة أو تعليق، توقف واستجب. خصصا 30 دقيقة يومياً بلا هواتف. الأزواج المستقرون يستجيبون لنحو 86% من مبادرات الشريك. — غوتمان'],e:['قبلة الست ثوانٍ وطقوس اللقاء','عند الخروج والعودة: لحظة حضور كاملة، عناق أو قبلة لست ثوانٍ وسؤال «كيف حالك فعلاً؟».']},
+cf:{c:['البداية الناعمة وترياق الفرسان الأربعة','ابدأ النقاش بـ«أشعر بـ... بخصوص... وأحتاج إلى...» بدلاً من «أنت دائماً...». النقد ← طلب لطيف، الاحتقار ← تقدير، الدفاعية ← تحمّل جزء من المسؤولية، الانسحاب ← تهدئة ثم عودة. — غوتمان'],e:['حوّل الشكوى إلى طلب','اكتب ما يجرحك في أسلوب النقاش، ثم أعد صياغته كاحتياج إيجابي لا كاتهام.']},
+rp:{c:['استراحة الغمر العاطفي','عند تسارع النبض قل: «أحتاج 20 دقيقة وأعود». اهدأ (تنفّس، مشي، وضوء) دون التفكير في الخلاف، ثم عد للنقاش فعلاً. — غوتمان'],e:['كلمة الإصلاح','اتفقا على كلمة سرية بينكما تعني: «لنتوقف، أنا أحبك، لنهدأ»، والتزما بها وقت التوتر.']},
+es:{c:['حديث تخفيف الضغط اليومي','20 دقيقة يومياً: كل طرف يحكي عن ضغوط يومه خارج العلاقة، والآخر يستمع ويتعاطف دون تقديم حلول. — غوتمان'],e:['محادثة «ضمّني بقوة»','عبّر عن خوفك الأعمق بدلاً من غضبك: «عندما تنسحب أخاف أنني لم أعد مهماً لك». — سو جونسون (EFT)']},
+tc:{c:['الوفاء بالصغير','اكتب 3 وعود صغيرة لهذا الأسبوع ونفّذها بدقة. الثقة تُبنى من تراكم المواقف الصغيرة.'],e:['حدّد ما يطمئنك','حدد بالضبط ما يحتاجه قلبك ليطمئن (شفافية، تواصل، وقت) واطلبه بهدوء في اجتماع الأسبوع.']},
+in:{c:['المبادرة بالحنان','لمسة يومية بلا مقابل، كلمة غزل، اهتمام بالمظهر والرائحة، والحديث عن العلاقة الخاصة في وقت هادئ بعيداً عنها.'],e:['عبّر بصيغة الرغبة','قل «أحب عندما...» بدلاً من «أنت لا...».']},
+pt:{c:['خريطة المسؤوليات','اكتبا معاً كل مهام البيت والأبناء والمال (بما فيها التذكّر والتخطيط) وأعيدا توزيعها بعدل.'],e:['اجتماع «حال الأسرة» الأسبوعي','ساعة أسبوعياً: ابدآ بالتقدير، ثم ما سار جيداً، ثم موضوع واحد فقط للنقاش. — غوتمان']},
+ef:{c:['حدود الأهل','اتفقا على ما يُقال للأهل وما يبقى داخل البيت، وقدّم شريكك أمام أهلك مع برّك بهم.'],e:['طلب عملي واحد','صف لشريكك موقفاً محدداً مع الأهل آلمك، واطلب حلاً عملياً واحداً.']},
+mv:{c:['المعنى المشترك','اختارا طقساً أسبوعياً ثابتاً (نزهة، صلاة جماعة في البيت، عشاء بلا هواتف) واكتبا معاً 3 أهداف لأسرتكما هذا العام.'],e:['الحلم وراء الخلاف','اسأل شريكك عن الحلم الكامن خلف موقفه في الخلاف المتكرر بينكما؛ فأغلب الخلافات الدائمة وراءها حلم غير محقق. — غوتمان']}
+};
+const SPIRIT=[
+['حديث عرش إبليس','أخبر النبي ﷺ أن إبليس يضع عرشه على الماء ثم يبعث سراياه، وأقربهم منه منزلة من يقول: ما تركته حتى فرّقت بينه وبين امرأته. (صحيح مسلم) — فاعلم أن الخلاف ميدان يريده الشيطان، فلا تعطه ما يريد.'],
+['الاستعاذة عند الغضب','قول: «أعوذ بالله من الشيطان الرجيم» يُذهب الغضب. (متفق عليه)'],
+['تغيير الهيئة','«إذا غضب أحدكم وهو قائم فليجلس، فإن ذهب عنه الغضب وإلا فليضطجع». (سنن أبي داود)'],
+['لا يفرك مؤمن مؤمنة','«لا يَفرَك مؤمن مؤمنة، إن كره منها خُلقاً رضي منها آخر». (صحيح مسلم) — تمرين: اكتب 3 صفات حسنة في شريكك كلما ضاق صدرك منه.'],
+['خيركم لأهله','«خيركم خيركم لأهله، وأنا خيركم لأهلي». (الترمذي)'],
+['المودة والرحمة','﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً﴾ [الروم: 21] — الدعاء المشترك والصلاة جماعة في البيت أحياناً.']
+];
+const HOTLINES='<ul><li>مصر: المجلس القومي للمرأة 15115 — الطوارئ (الشرطة) 122</li><li>السعودية: بلاغات العنف الأسري 1919</li><li>في أي بلد: رقم الطوارئ المحلي، أو أقرب طبيب أو مستشفى</li></ul><p class="note">تحقق من الرقم المناسب في بلدك. لا يرسل التطبيق أي شيء عنك لأي جهة.</p>';
+
+/* ============ الخزنة المشفّرة ============ */
+let KEY=null,S=null;
+async function pinKey(pin,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function save(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,enc.encode(JSON.stringify(S)));const v=JSON.parse(localStorage.hkm_vault);v.iv=b64u(iv);v.ct=b64u(ct);localStorage.hkm_vault=JSON.stringify(v)}
+async function unlock(pin){const v=JSON.parse(localStorage.hkm_vault);const k=await pinKey(pin,ub64u(v.salt));try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64u(v.iv)},k,ub64u(v.ct));KEY=k;S=JSON.parse(dec.decode(pt));return true}catch(e){return false}}
+async function setupVault(pin){const salt=crypto.getRandomValues(new Uint8Array(16));localStorage.hkm_vault=JSON.stringify({salt:b64u(salt)});KEY=await pinKey(pin,salt);S={seen:{},history:[],spiritual:true,session:null,plan:{}};await save()}
+
+/* ============ تشفير تبادل النتائج (ECDH) ============ */
+async function genKeys(){const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);return{priv:await crypto.subtle.exportKey('jwk',kp.privateKey),pub:b64u(await crypto.subtle.exportKey('raw',kp.publicKey))}}
+async function sharedKey(privJwk,pubB64){const priv=await crypto.subtle.importKey('jwk',privJwk,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);const pub=await crypto.subtle.importKey('raw',ub64u(pubB64),{name:'ECDH',namedCurve:'P-256'},false,[]);return crypto.subtle.deriveKey({name:'ECDH',public:pub},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+/* روابط الدعوة والنتيجة: تُفتح بلمسة من واتساب */
+const IN_CLAUDE=/claude/.test(location.hostname)||!/^https?:$/.test(location.protocol);
+const APP_URL=IN_CLAUDE?'https://claude.ai/artifact/GxiURnegZqcy4aihPtcsHB':location.origin+location.pathname.replace(/index\.html$/,'');
+/* التثبيت على الهاتف */
+let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if('serviceWorker'in navigator&&!IN_CLAUDE)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function doInstall(btn){if(INSTALL){INSTALL.prompt();await INSTALL.userChoice;INSTALL=null;btn.textContent='تم ✓'}else $('#insthelp').style.display='block'}
+function installCard(){if(STANDALONE||IN_CLAUDE)return'';return`<div class="card"><h2>ثبّت التطبيق على هاتفك</h2><p>ليظهر بأيقونة على شاشتك ويعمل بدون إنترنت.</p>
+<button class="b" onclick="doInstall(this)">تثبيت التطبيق</button>
+<div id="insthelp" style="display:none">${IOS?'<p>على آيفون: افتح الرابط في <b>Safari</b>، اضغط زر المشاركة (المربع والسهم) ثم <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>':'<p>على أندرويد: افتح الرابط في <b>Chrome</b>، اضغط القائمة ⋮ ثم <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>'}</div></div>`}
+function shareAppCard(){const r=S.session?other(S.session.role):null;const to=r?ROLE[r]:'شريك حياتك';
+  const msg=`أرسلت لك تطبيق «حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا» 🔒 لتقييم علاقتنا بسرية تامة.\nافتح الرابط ثم ثبّته على هاتفك (من قائمة المتصفح: «إضافة إلى الشاشة الرئيسية»):\n${APP_URL}`;
+  return`<div class="card"><h2>أرسل التطبيق إلى ${to}</h2><p class="note">هذا رابط التطبيق نفسه ليثبّته على هاتفه. أما الدعوة للجلسة فتُرسل من شاشة الجلسة.</p><a class="b" style="text-align:center;text-decoration:none;background:#1f8f4e" href="${esc(waLink(msg))}" target="_blank" rel="noopener">إرسال التطبيق عبر واتساب</a></div>`}
+const hx=o=>[...enc.encode(JSON.stringify(o))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const unhx=h=>JSON.parse(dec.decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)))));
+function parseCode(str){str=(str||'').trim();try{
+  if(str.startsWith('HKM-I.'))return{t:'inv',o:bj(str.slice(6).split(/\s/)[0])};
+  if(str.startsWith('HKM-R.'))return{t:'res',o:bj(str.slice(6).split(/\s/)[0])};
+  const m=str.match(/(inv|res)-([0-9a-f]{20,})/i);if(m)return{t:m[1].toLowerCase(),o:unhx(m[2].toLowerCase())};}catch(e){}return null}
+const openV=r=>r==='w'?'افتحي':'افتح';
+const waLink=msg=>'https://wa.me/?text='+encodeURIComponent(msg);
+async function myCode(){const x=S.session;const k=await sharedKey(x.priv,x.peerPub);const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(x.sid)},k,enc.encode(JSON.stringify(x.mine)));
+  const link=APP_URL+'#res-'+hx({s:x.sid,r:x.role,k:x.pub,iv:b64u(iv),c:b64u(c)});
+  return`أكملتُ إجاباتي في تطبيق «حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا» 🔒\n${openV(other(x.role))} هذا الرابط لإدخال نتيجتي (مشفّرة ولا تحتوي إجاباتي):\n${link}`}
+async function importPeer(code){const x=S.session;const p=parseCode(code);if(!p||p.t!=='res')throw'هذا ليس رابط أو كود نتيجة صحيحاً.';const o=p.o;if(o.s!==x.sid)throw'هذا الكود يخص جلسة أخرى.';if(o.r===x.role)throw'هذا الكود صادر من نفس الدور، وليس من شريكك.';if(!x.peerPub)x.peerPub=o.k;const k=await sharedKey(x.priv,x.peerPub);let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64u(o.iv),additionalData:enc.encode(x.sid)},k,ub64u(o.c))}catch(e){throw'تعذّر فك الكود. تأكد أنه منسوخ كاملاً ومن نفس الجلسة.'}x.peer=JSON.parse(dec.decode(pt));await save()}
+
+/* ============ اختيار الأسئلة بدون تكرار ============ */
+const byFresh=(pool,seen)=>rnd(pool).sort((a,b)=>(seen[a.id]||0)-(seen[b.id]||0));
+function buildQs(role){
+  const seen=S.seen,out=[],val=[];
+  const rvD=rnd(['lm','fa','tt','cf','tc']).slice(0,4);
+  for(const d of DOMS){
+    const pool=byFresh(BANK.filter(i=>i.d===d.id&&i.r==='b'),seen),take=[];
+    if(rvD.includes(d.id)){const r=pool.find(i=>i.rv);take.push(r);val.push(r)}
+    for(const t of['e','c'])if(!take.some(i=>i.t===t)){const x=pool.find(i=>i.t===t&&!take.includes(i));if(x)take.push(x)}
+    for(const x of pool){if(take.length>=d.k)break;if(!take.includes(x))take.push(x)}
+    out.push(...take);
+  }
+  out.push(...byFresh(BANK.filter(i=>i.r===role),seen).slice(0,4));
+  const qs=out.map(i=>{const n=seen[i.id]||0;seen[i.id]=n+1;return{key:i.id,d:i.d,t:i.t,rev:i.rev,text:i.v[n%i.v.length],mc:i.mc?rnd(i.mc):null}});
+  val.forEach(i=>qs.push({key:'v_'+i.id,ref:i.id,d:i.d,t:'v',text:i.rv}));
+  for(let k=0;k<300;k++){const a=rnd(qs);if(a.every((q,i)=>!i||a[i-1].d!==q.d))return a}
+  return rnd(qs);
+}
+
+/* ============ الحساب ============ */
+function compute(x){
+  const by={};DOMS.forEach(d=>by[d.id]={e:[],c:[]});let inc=0,val=0;
+  for(const q of x.qs){const a=x.ans[q.key];if(a==null)continue;
+    if(q.t==='v'){val++;const o=x.ans[q.ref];if(o!=null&&Math.abs(o+a-5)>=3)inc++;continue}
+    const v=q.mc?q.mc[a][1]:(q.rev?5-a:a);by[q.d][q.t].push(v)}
+  const avg=a=>a.length?a.reduce((p,c)=>p+c,0)/a.length*20:null;
+  const dom={};let sw=0,ss=0;
+  for(const d of DOMS){const e=avg(by[d.id].e),c=avg(by[d.id].c);const vs=[e,c].filter(v=>v!=null);const t=vs.length?vs.reduce((p,c)=>p+c)/vs.length:null;
+    dom[d.id]={e:e==null?null:Math.round(e),c:c==null?null:Math.round(c),t:t==null?null:Math.round(t)};if(t!=null){sw+=d.w;ss+=d.w*t}}
+  return{dom,ind:Math.round(ss/sw),inc,val};
+}
+function couple(A,B){
+  const gap=Math.abs(A.ind-B.ind);let s=(A.ind+B.ind)/2-Math.max(0,(gap-15)/2),capped=false;
+  if(Math.min(A.dom.cf.t??100,B.dom.cf.t??100)<40&&s>69){s=69;capped=true}
+  return{s:Math.max(0,Math.round(s)),gap,capped};
+}
+function band(s){
+  if(s<50)return{c:'#c0392b',n:'منطقة الخطر الشديد',t:'الفجوة بينكما كبيرة، والاستمرار بهذا الشكل صعب جداً. التدخل المتخصص العاجل ضروري، والإصلاح يحتاج إرادة صادقة من الطرفين: ﴿إِن يُرِيدَا إِصْلَاحًا يُوَفِّقِ اللَّهُ بَيْنَهُمَا﴾.'};
+  if(s<60)return{c:'#e67e22',n:'تحتاج مجهوداً كبيراً وتنازلات',t:'العلاقة تحتاج مجهوداً كبيراً وتنازلات واضحة، خاصة من الطرف الأقل عطاءً في المحاور الموضحة أدناه. يُنصح بمستشار علاقات زوجية.'};
+  if(s<70)return{c:'#d4ac0d',n:'علاقة تستحق المجهود',t:'علاقة تستحق بذل المجهود، والأمل كبير في استعادتها إذا التزم كل طرف بخطته.'};
+  if(s<80)return{c:'#7bc96f',n:'علاقة جيدة',t:'علاقة جيدة أقرب إلى النجاح، تحتاج قليلاً من المجهود، ودائماً نسعى إلى الأعلى.'};
+  return{c:'#1e8449',n:'علاقة ممتازة ومستقرة',t:'علاقة هادئة ومستقرة، حافظا عليها بالتقدير والعادات المشتركة.'};
+}
+function direction(id,H,W){
+  const h=H.dom[id],w=W.dom[id],hc=h.c??h.t,wc=w.c??w.t,out=[];
+  if(h.t>=75&&w.t>=75)out.push('متوازن وقوي — حافظا عليه.');
+  else if(Math.abs(hc-wc)>=10)out.push('جهد أكبر مطلوب من '+(hc<wc?'الزوج':'الزوجة')+'.');
+  else if(h.t<60&&w.t<60)out.push('جهد مطلوب من الطرفين معاً.');
+  else out.push('جهد متقارب من الطرفين.');
+  if(h.e!=null&&w.e!=null&&Math.abs(h.e-w.e)>=15)out.push(h.e<w.e?'الزوج يحتاج هنا إلى أن يُسمع ويُطمأن.':'الزوجة تحتاج هنا إلى أن تُسمع وتُطمأن.');
+  return out.join(' ');
+}
+
+/* ============ الشاشات ============ */
+function start(){localStorage.hkm_vault?viewLock():viewWelcome()}
+function viewWelcome(){view(`
+<h1>حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا</h1>
+<div class="card"><div class="aya">${AYA}</div><span class="src">[النساء: 35]</span></div>
+<div class="card"><h2>ما هذا التطبيق؟</h2><p>«حَكَم» أمين وسري بينك وبين شريك حياتك. يجيب كل منكما على أسئلته على هاتفه، دون أن يعرف الآخر إجاباته، ثم يظهر لكما بعد اكتمال الطرفين: درجة جودة العلاقة، ومن يحتاج إلى بذل جهد أكبر وفي أي جانب، وتمارين عملية مبنية على أبحاث العلاقات الزوجية.</p></div>
+<div class="card"><h2>🔒 تعهد الخصوصية</h2><ul><li>بياناتك لا تغادر هاتفك، ولا يوجد أي خادم لجمع المعلومات.</li><li>كل شيء محفوظ ومشفّر على جهازك برمز سري تختاره.</li><li>شريكك لا يرى إجاباتك أبداً، بل ملخصاً مشفّراً للدرجات فقط.</li><li>التطبيق ممنوع برمجياً من إرسال أي بيانات إلى الإنترنت.</li></ul></div>
+<div class="card warn"><h2>تنبيه مهم</h2><p>هذا التطبيق أداة استرشادية لتقدير حالة العلاقة والمسافة بين الطرفين، وليس تشخيصاً نفسياً ولا بديلاً عن مستشار علاقات زوجية متخصص. وُجد ليمنحك خطوة أولى بسرية تامة إن كنت تشعر بالحرج من الحديث مع الآخرين.</p></div>
+<label class="chk"><input type="checkbox" id="agree" onchange="$('#go').disabled=!this.checked"><span>قرأت وفهمت، وأوافق على أن النتيجة إرشادية فقط.</span></label>
+<button class="b" id="go" disabled onclick="viewSetPin()">متابعة</button>`)}
+function viewSetPin(){view(`<h1>رمزك السري</h1><div class="card"><p>اختر رمزاً من 4 إلى 8 أرقام. به تُشفَّر بياناتك. <b>إن نسيته لا يمكن استعادة البيانات</b>، فهذا ثمن السرية الكاملة.</p>
+<input type="password" inputmode="numeric" id="p1" maxlength="8" placeholder="••••"><p></p><input type="password" inputmode="numeric" id="p2" maxlength="8" placeholder="تأكيد">
+<p class="note" id="err"></p><button class="b" onclick="doSetPin()">حفظ الرمز</button></div>`)}
+async function doSetPin(){const a=$('#p1').value,b=$('#p2').value;if(!/^\d{4,8}$/.test(a))return $('#err').textContent='الرمز يجب أن يكون من 4 إلى 8 أرقام.';if(a!==b)return $('#err').textContent='الرمزان غير متطابقين.';$('#err').textContent='جارٍ التشفير...';await setupVault(a);if(!(await handlePending()))viewHome()}
+function viewLock(){view(`<h1>حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا</h1><div class="card"><p>أدخل رمزك السري</p><input type="password" inputmode="numeric" id="pin" maxlength="8" onkeydown="if(event.key==='Enter')doUnlock()"><p class="note" id="err"></p><button class="b" onclick="doUnlock()">فتح</button>
+<button class="l" onclick="wipe()">نسيت الرمز؟ احذف كل البيانات وابدأ من جديد</button></div>`);setTimeout(()=>$('#pin')&&$('#pin').focus(),50)}
+async function doUnlock(){$('#err').textContent='جارٍ التحقق...';if(await unlock($('#pin').value)){if(!(await handlePending()))viewHome()}else $('#err').textContent='الرمز غير صحيح.'}
+function ask(msg,yes){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="card"><p>${msg}</p><div class="row"><button class="b" id="dy">نعم</button><button class="b s" id="dn">إلغاء</button></div></div>`;document.body.appendChild(d);d.querySelector('#dy').onclick=()=>{d.remove();yes()};d.querySelector('#dn').onclick=()=>d.remove()}
+function wipe(){ask('سيتم حذف كل بياناتك من هذا الجهاز نهائياً ولا يمكن استرجاعها. هل أنت متأكد؟',()=>{localStorage.removeItem('hkm_vault');KEY=null;S=null;viewWelcome()})}
+
+function viewHome(){
+  const x=S.session;let body='';
+  if(!x)body=`<div class="card"><h2>ابدأ تقييماً جديداً</h2><p>أحدكما يُنشئ الجلسة ويرسل الدعوة، والآخر ينضم بها.</p>
+  <button class="b" onclick="viewCreate()">إنشاء جلسة ودعوة شريكي</button><button class="b s" onclick="viewJoin()">لديّ دعوة من شريكي</button></div>`;
+  else{const st=x.stage==='invite'?'بانتظار أن تبدأ أسئلتك':x.stage==='done'?(x.peer?'النتيجة جاهزة':'أكملت إجاباتك — بانتظار كود شريكك'):`أجبت على ${Object.keys(x.ans).length} من ${x.qs.length||40}`;
+    body=`<div class="card"><h2>جلستك الحالية</h2><p>دورك: <b>${ROLE[x.role]}</b><br>الحالة: ${st}</p><button class="b" onclick="resume()">متابعة</button></div>`}
+  const hist=S.history.length?`<div class="card"><h2>تقييماتك السابقة</h2>${S.history.map(h=>`<div class="hdr"><span>${h.date}</span><span class="pill" style="background:${band(h.s).c}">${h.s}</span></div>`).join('')}</div>`:'';
+  const iosTip=IOS&&STANDALONE?`<p class="note">على آيفون: الروابط التي تصلك في واتساب تفتح في Safari لا في التطبيق. لذلك انسخ الرسالة كاملة والصقها هنا داخل التطبيق.</p>`:'';
+  view(`<h1>حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا</h1>${body}${iosTip}${hist}${installCard()}${shareAppCard()}
+  <div class="card"><button class="b s" onclick="viewAbout()">المصادر العلمية وطريقة الحساب</button><button class="b s" onclick="viewHelp()">تحدث مع مختص</button><button class="b s" onclick="viewSettings()">الإعدادات والخصوصية</button></div>`)}
+function resume(){const x=S.session;if(x.stage==='invite')return viewInvite();if(x.stage==='safety')return viewSafety();if(x.stage==='q')return viewQ();viewDone()}
+function viewCreate(){view(`<h1>إنشاء جلسة</h1><div class="card"><p>من أنت؟</p><button class="b" onclick="create('h')">أنا الزوج</button><button class="b" onclick="create('w')">أنا الزوجة</button></div><button class="l" onclick="viewHome()">رجوع</button>`)}
+async function create(role){const k=await genKeys();const sid=b64u(crypto.getRandomValues(new Uint8Array(9)));
+  S.session={sid,role,creator:true,priv:k.priv,pub:k.pub,peerPub:null,stage:'invite',qs:[],ans:{},idx:0,safety:[],mine:null,peer:null};await save();viewInvite()}
+function inviteCode(){const x=S.session;const link=APP_URL+'#inv-'+hx({s:x.sid,r:x.role,k:x.pub});
+  return`دعوة سرية من ${ROLE[x.role]} لتقييم علاقتنا عبر تطبيق «حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا» 🔒\n${openV(other(x.role))} هذا الرابط:\n${link}\n\nإجاباتك سرية تماماً ولن أراها.`}
+function sendBox(msg){return`<textarea readonly id="code">${esc(msg)}</textarea><a class="b" style="text-align:center;text-decoration:none;background:#1f8f4e" href="${esc(waLink(msg))}" target="_blank" rel="noopener">إرسال عبر واتساب</a><button class="b s" onclick="copyCode(this)">نسخ الرسالة</button>`}
+function viewInvite(){const msg=inviteCode();view(`<h1>دعوة شريكك</h1><div class="card"><p>أرسل هذه الرسالة إلى ${ROLE[other(S.session.role)]}. ستصله كرابط، وبلمسة واحدة يفتح التطبيق وينضم إلى الجلسة تلقائياً.</p>
+${sendBox(msg)}
+<p class="note">الرابط لا يحتوي أي معلومة شخصية، فقط مفتاح تشفير عام. يجب أن يكون شريكك قادراً على فتح صفحة التطبيق (شاركها معه من claude.ai).</p></div>
+<button class="b" onclick="S.session.stage='safety';save().then(viewSafety)">ابدأ أسئلتي الآن</button><button class="l" onclick="viewHome()">الرئيسية</button>`)}
+async function copyCode(btn){const t=$('#code');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();try{document.execCommand('copy')}catch(_){}}if(btn)btn.textContent='تم النسخ ✓ — أرسله الآن عبر واتساب'}
+function viewJoin(){view(`<h1>الانضمام بدعوة</h1><div class="card"><p>الأسهل: المس رابط الدعوة في واتساب مباشرة. أو الصق رسالة الدعوة كاملة هنا:</p><textarea id="inv"></textarea><p class="note" id="err"></p><button class="b" onclick="join()">انضمام</button></div><button class="l" onclick="viewHome()">رجوع</button>`)}
+async function join(){const p=parseCode($('#inv').value);if(!p||p.t!=='inv')return $('#err').textContent='رسالة الدعوة غير صحيحة. تأكد من نسخها كاملة.';joinWith(p.o)}
+async function joinWith(o){{const k=await genKeys();
+  S.session={sid:o.s,role:other(o.r),creator:false,priv:k.priv,pub:k.pub,peerPub:o.k,stage:'safety',qs:[],ans:{},idx:0,safety:[],mine:null,peer:null};await save();
+  view(`<h1>تم الانضمام</h1><div class="card"><p>شريكك سجّل نفسه بدور <b>${ROLE[o.r]}</b>، فدورك: <b>${ROLE[S.session.role]}</b>.</p><button class="b" onclick="viewSafety()">ابدأ</button></div>`)}}
+
+/* فتح التطبيق من رابط دعوة أو نتيجة */
+let PENDING=null;
+function grabHash(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}if(/^(inv|res)-/.test(h))PENDING=h}
+grabHash();addEventListener('hashchange',()=>{grabHash();if(S)handlePending()});
+async function handlePending(){if(!PENDING||!S)return false;const raw=PENDING,p=parseCode(raw);PENDING=null;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  const x=S.session;
+  if(!p){view(`<div class="card warn"><p>الرابط غير مكتمل. اطلب من شريكك إرساله مرة أخرى.</p></div><button class="b s" onclick="viewHome()">الرئيسية</button>`);return true}
+  if(p.t==='inv'){
+    if(x&&x.sid===p.o.s){resume();return true}
+    if(x&&x.role===p.o.r&&x.creator){view(`<div class="card warn"><p>هذه دعوتك أنت. أرسلها لشريكك ليفتحها على هاتفه.</p></div><button class="b s" onclick="resume()">متابعة</button>`);return true}
+    if(x){ask('لديك جلسة حالية لم تكتمل. هل تريد تركها والانضمام إلى هذه الدعوة الجديدة؟',()=>joinWith(p.o));viewHome();return true}
+    await joinWith(p.o);return true}
+  if(!x||x.sid!==p.o.s){view(`<div class="card warn"><p>هذه النتيجة تخص جلسة غير موجودة على هذا الهاتف. تأكد أنك تفتح الرابط على نفس الهاتف والمتصفح الذي أجبت منه.</p></div><button class="b s" onclick="viewHome()">الرئيسية</button>`);return true}
+  if(x.stage!=='done'){x.pendingCode=raw;await save();view(`<div class="card"><h2>وصلت نتيجة شريكك ✓</h2><p>حُفظت بأمان. أكمل أسئلتك أنت، وستظهر النتيجة المشتركة فور انتهائك.</p><button class="b" onclick="resume()">متابعة أسئلتي</button></div>`);return true}
+  if(!x.peer){try{await importPeer(raw)}catch(e){view(`<div class="card warn"><p>${esc(typeof e==='string'?e:'تعذّر قراءة الرابط.')}</p></div><button class="b s" onclick="viewHome()">الرئيسية</button>`);return true}}
+  viewDone();return true}
+
+function viewSafety(){const x=S.session;view(`<h1>قبل أن نبدأ</h1><div class="card"><p>هذه الأسئلة لسلامتك أنت فقط. <b>لا تدخل في الدرجة، ولن يعرف شريكك إجاباتك عليها أبداً.</b></p>
+${SAFETY.map((q,i)=>`<p>${q}</p><div class="yn"><button class="opt ${x.safety[i]===true?'sel':''}" onclick="setSafe(${i},true)">نعم</button><button class="opt ${x.safety[i]===false?'sel':''}" onclick="setSafe(${i},false)">لا</button></div>`).join('')}
+<button class="b" ${x.safety.filter(v=>v!=null).length<SAFETY.length?'disabled':''} onclick="afterSafety()">متابعة</button></div>`)}
+function setSafe(i,v){S.session.safety[i]=v;viewSafety()}
+async function afterSafety(){const x=S.session;if(!x.qs.length){x.qs=buildQs(x.role);x.idx=0}x.stage='q';await save();
+  if(x.safety.some(v=>v))return view(`<div class="card warn"><h2>سلامتك أولاً</h2><p>شكراً لصدقك. ما ذكرته مهم، ولا يُعالَج بالتنازلات أو التمارين. نوصيك بالتواصل مع مختص أو جهة حماية موثوقة:</p>${HOTLINES}<p>يمكنك متابعة الأسئلة، وستبقى هذه الإجابات سرية تماماً على هاتفك.</p></div><button class="b" onclick="viewQ()">متابعة الأسئلة</button>`);
+  viewQ()}
+function viewQ(){const x=S.session,q=x.qs[x.idx],n=x.qs.length,a=x.ans[q.key];
+  const opts=q.mc?q.mc.map((o,i)=>`<button class="opt ${a===i?'sel':''}" onclick="ans(${i})">${esc(o[0])}</button>`).join(''):LIK.map((l,i)=>`<button class="opt ${a===i?'sel':''}" onclick="ans(${i})">${l}</button>`).join('');
+  view(`<div class="hdr"><span>${ROLE[x.role]}</span><span>${x.idx+1} / ${n}</span></div><div class="prog"><i style="width:${(x.idx+1)/n*100}%"></i></div>
+  <div class="card"><p style="font-size:1.12rem;font-weight:600">${esc(q.text)}</p>${opts}</div>
+  <div class="row">${x.idx>0?'<button class="b s" onclick="back()">السابق</button>':''}<button class="b s" onclick="viewHome()">حفظ والخروج</button></div>
+  <p class="note">أجب عن واقعك الفعلي لا عما تتمناه؛ فالنتيجة لن تفيدك إلا بقدر صدقك.</p>`)}
+async function ans(i){const x=S.session;x.ans[x.qs[x.idx].key]=i;if(x.idx<x.qs.length-1){x.idx++;await save();viewQ()}else{x.mine=Object.assign(compute(x),{pro:x.safety.some(v=>v)});x.stage='done';if(x.pendingCode&&!x.peer){try{await importPeer(x.pendingCode)}catch(e){}delete x.pendingCode}await save();viewDone()}}
+function back(){S.session.idx--;viewQ()}
+
+async function viewDone(){const x=S.session;let mine='';
+  if(x.peerPub){const c=await myCode();mine=`<div class="card"><h2>١. أرسل نتيجتك إلى ${ROLE[other(x.role)]}</h2>${sendBox(c)}<p class="note">الرابط مشفّر، ولا يستطيع فتحه إلا تطبيق شريكك، ولا يحتوي إجاباتك بل درجات المحاور فقط.</p></div>`}
+  else mine=`<div class="card"><h2>١. بانتظار شريكك</h2><p>عندما يكمل ${ROLE[other(x.role)]} إجاباته سيرسل لك رابط نتيجته. المسه من واتساب على هذا الهاتف، وسيظهر لك بعدها رابطك لترسله له.</p></div>
+  <div class="card"><h2>لم يصل شريكك رابط الدعوة بعد؟</h2><p>أرسله من هنا مرة أخرى. هو نفس دعوتك السابقة لكن في صورة رابط، وإجاباتك محفوظة كما هي.</p>${sendBox(inviteCode())}</div>`;
+  const inc=x.mine.inc>=2?`<div class="card warn"><p>لاحظنا تعارضاً في بعض إجاباتك المتشابهة؛ ربما كانت متسرعة. النتيجة ستظهر، لكن خذها بحذر.</p></div>`:'';
+  const peer=x.peer?`<button class="b" onclick="viewResult()">عرض النتيجة</button>`:`<div class="card"><h2>٢. نتيجة ${ROLE[other(x.role)]}</h2><p class="note">المس الرابط الذي يصلك في واتساب، أو الصق الرسالة كاملة هنا:</p><textarea id="pc"></textarea><p class="note" id="err"></p><button class="b" onclick="doImport()">إدخال الكود</button></div>`;
+  view(`<h1>أكملت إجاباتك ✓</h1>${inc}${mine}${peer}<button class="l" onclick="viewHome()">الرئيسية</button>`)}
+async function doImport(){try{await importPeer($('#pc').value);viewDone()}catch(e){$('#err').textContent=typeof e==='string'?e:'الكود غير صحيح.'}}
+
+function viewResult(){const x=S.session,me=x.mine,pe=x.peer;const H=x.role==='h'?me:pe,W=x.role==='h'?pe:me;
+  const C=couple(H,W),B=band(C.s);
+  if(!S.history.some(h=>h.sid===x.sid)){S.history.push({sid:x.sid,date:new Date().toLocaleDateString('ar-EG'),s:C.s});save()}
+  const ext=C.s<60||C.capped||me.pro||pe.pro||((H.dom.rp.t??100)<40&&(W.dom.rp.t??100)<40);
+  const doms=DOMS.map(d=>{const t=Math.round(((H.dom[d.id].t??0)+(W.dom[d.id].t??0))/2);return`<div class="dom"><div class="hdr"><b style="color:var(--ink)">${d.n}</b><span>${t}</span></div><div class="bar"><i style="width:${t}%;background:${band(t).c}"></i></div><div class="dir">${direction(d.id,H,W)}</div></div>`}).join('');
+  // خطتي: أضعف 3 محاور في سلوكي + أضعف محور في إحساسي
+  const myC=DOMS.map(d=>[d.id,me.dom[d.id].c??me.dom[d.id].t]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(a=>a[0]);
+  const myE=DOMS.map(d=>[d.id,me.dom[d.id].e??101]).sort((a,b)=>a[1]-b[1]).find(a=>a[1]<60&&!myC.includes(a[0]));
+  const items=myC.map(id=>['c',id]).concat(myE?[['e',myE[0]]]:[]);
+  const plan=me.pro?`<div class="card warn"><h2>سلامتك أولاً</h2><p>بناءً على إجاباتك الخاصة، لا نقدّم لك تمارين «تنازل». أولويتك هي سلامتك والتحدث مع مختص.</p>${HOTLINES}</div>`:
+  `<div class="card"><h2>خطتك الخاصة (لك وحدك)</h2><p class="note">ابدأ بهذه التمارين لمدة 4 أسابيع، ثم أعيدا التقييم.</p>${items.map(([k,id])=>{const ex=EX[id][k],key=x.sid+id+k;return`<label class="chk"><input type="checkbox" ${S.plan[key]?'checked':''} onchange="S.plan['${key}']=this.checked;save()"><span><b>${ex[0]}</b> <span class="note">(${DN[id].n})</span><br>${ex[1]}</span></label>`}).join('')}</div>`;
+  const spirit=S.spiritual?`<div class="card"><h2>حماية بيتك من الشيطان</h2>${SPIRIT.map(s=>`<h3>${s[0]}</h3><p>${s[1]}</p>`).join('')}</div>`:'';
+  view(`<h1>نتيجة علاقتكما</h1>
+  <div class="card" style="text-align:center"><div class="gauge" style="background:conic-gradient(${B.c} ${C.s*3.6}deg,#eee 0)"><div style="color:${B.c}">${C.s}</div></div><span class="pill" style="background:${B.c}">${B.n}</span><p style="text-align:right">${B.t}</p>
+  ${C.gap>15?`<p class="note" style="text-align:right">⚠️ يوجد اختلاف كبير بين نظرة كل منكما للعلاقة، وهذا بحد ذاته يحتاج إلى حوار هادئ.</p>`:''}
+  ${C.capped?`<p class="note" style="text-align:right">⚠️ وُجدت مؤشرات احتقار أو سخرية في الخلاف، وهي أقوى منبئ بانهيار العلاقة في أبحاث غوتمان، لذا لم تتجاوز الدرجة 69.</p>`:''}</div>
+  ${ext?`<div class="card warn"><h2>يُنصح بقوة بمراجعة مختص</h2><p>النتيجة تشير إلى أن الدعم الخارجي سيساعدكما كثيراً: مستشار علاقات زوجية، أو حَكَم حكيم من أهل كل منكما كما أرشدت الآية الكريمة.</p></div>`:''}
+  <div class="card"><h2>خريطة المحاور: من يبذل الجهد؟</h2>${doms}</div>
+  ${plan}${spirit}
+  <div class="card"><p>لا توجد علاقة زوجية بلا خلاف؛ فالأبحاث تُظهر أن نحو 69% من مشكلات الأزواج دائمة تُدار ولا تُحل، والشيطان حريص على التفريق بين الزوجين. فالنجاح هو حسن إدارة الخلاف، لا غيابه.</p>
+  <p class="note">هذه نتيجة إرشادية تقريبية، وليست تشخيصاً. المختص يرى ما لا تراه الأسئلة.</p></div>
+  <button class="b s" onclick="newAssessment()">تقييم جديد (بعد 4–6 أسابيع)</button><button class="l" onclick="viewHome()">الرئيسية</button>`)}
+function newAssessment(){ask('سيبدأ تقييم جديد بأسئلة مختلفة، ويحتاج دعوة جديدة لشريكك. تبقى نتيجتك السابقة في السجل. متابعة؟',async()=>{S.session=null;await save();viewHome()})}
+
+function viewHelp(){view(`<h1>تحدث مع مختص</h1><div class="card"><p>التطبيق يقرّب الصورة ويوضح المسافة، لكن المختص يرى ما لا تراه الأسئلة.</p><h3>كيف تختار مستشاراً؟</h3><ul><li>متخصص معتمد في الإرشاد الأسري أو العلاج الزوجي.</li><li>يسمع الطرفين بحياد ولا ينحاز.</li><li>يفضّل من لديه تدريب في أساليب مثبتة علمياً مثل منهج غوتمان أو العلاج المرتكز على العاطفة (EFT).</li><li>يحفظ السرية.</li></ul><h3>في حالات الخطر أو العنف</h3>${HOTLINES}</div><button class="b s" onclick="viewHome()">رجوع</button>`)}
+function viewAbout(){view(`<h1>المصادر وطريقة الحساب</h1><div class="card"><h2>الأساس العلمي</h2><ul>
+<li>Couples Satisfaction Index (CSI) — Funk & Rogge, 2007</li><li>Dyadic Adjustment Scale (DAS) — Spanier, 1976</li><li>أبحاث جون وجولي غوتمان: بيت العلاقة المتين، الفرسان الأربعة، محاولات الإصلاح، قبول التأثير، نسبة 5:1</li><li>العلاج المرتكز على العاطفة (EFT) — سو جونسون</li><li>PREPARE/ENRICH — David Olson</li><li>Kansas Marital Satisfaction Scale</li><li>نموذج الاستثمار والالتزام — Caryl Rusbult</li></ul>
+<p class="note">البنود مستوحاة من هذه المقاييس وليست نسخاً حرفية منها، والتطبيق غير مُقنَّن إكلينيكياً.</p></div>
+<div class="card"><h2>كيف تُحسب الدرجة؟</h2><ul><li>40 سؤالاً لكل طرف: 32 أساسية في 11 محوراً، و4 خاصة بالزوج أو الزوجة، و4 للتحقق من اتساق الإجابات.</li><li>كل محور يقيس جانبين: <b>إحساسك</b> بالعلاقة، و<b>سلوكك أنت</b> فيها.</li><li>من عليه بذل الجهد في كل محور = الأقل في «السلوك الذاتي»، لا الأقل رضاً.</li><li>درجة العلاقة = متوسط الطرفين، مع خصم عند وجود فجوة كبيرة بينهما.</li><li>إذا ظهر الاحتقار بقوة، لا تتجاوز الدرجة 69.</li><li>الأسئلة لا تتكرر لك حتى تُستنفد كل أسئلة المحور، وكل سؤال له أكثر من صيغة.</li></ul>
+<p>المحاور وأوزانها:</p><ul>${DOMS.map(d=>`<li>${d.n} — ${d.w}%</li>`).join('')}</ul></div><button class="b s" onclick="viewHome()">رجوع</button>`)}
+function viewSettings(){view(`<h1>الإعدادات والخصوصية</h1><div class="card"><label class="chk"><input type="checkbox" ${S.spiritual?'checked':''} onchange="S.spiritual=this.checked;save()"><span>إظهار قسم «حماية بيتك من الشيطان» (آيات وأحاديث صحيحة)</span></label></div>
+<div class="card"><h2>🔒 خصوصيتك</h2><p>كل بياناتك مشفّرة (AES-256) برمزك على هذا الجهاز فقط. لا خادم، ولا حسابات، ولا تتبع. سياسة الأمان في التطبيق تمنع أي اتصال بالإنترنت.</p>
+<button class="b s" onclick="KEY=null;S=null;viewLock()">قفل التطبيق الآن</button><button class="b" style="background:#c0392b" onclick="wipe()">حذف كل بياناتي نهائياً</button></div><button class="l" onclick="viewHome()">رجوع</button>`)}
+
+if(!window.crypto||!crypto.subtle)view('<div class="card warn">هذا المتصفح لا يدعم التشفير المطلوب. افتح التطبيق في Chrome أو Safari حديث.</div>');else{try{localStorage.getItem('x');start()}catch(e){view('<div class="card warn">التخزين على هذا الجهاز غير متاح في هذا المتصفح، فلا يمكن حفظ إجاباتك. جرّب متصفحاً آخر أو أوقف وضع التصفح الخاص.</div>')}}
+</script>
+</body>
+</html>
