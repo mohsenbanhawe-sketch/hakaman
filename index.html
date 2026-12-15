@@ -184,7 +184,7 @@ BANK.push(
 {id:'s4',d:'es',r:'b',t:'c',v:['أخبرك شريكك أنه حزين بسبب مشكلة في عمله. ماذا تفعل غالباً؟'],mc:[['أقول له: لا تكبّر الموضوع',1],['أعطيه حلاً سريعاً وأنتقل لموضوع آخر',2],['أنصت وأسأله عن شعوره وأطمئنه',5],['أنشغل بشيء آخر',0]]}
 );
 
-const SAFETY=['هل تشعر بالخوف من شريكك أو من ردة فعله؟','هل تعرضت لإيذاء جسدي من شريكك (ضرب، دفع، خنق) خلال السنة الأخيرة؟','هل هددك شريكك بالإيذاء أو بأخذ الأبناء أو بالفضيحة؟','هل يتحكم شريكك في هاتفك أو مالك أو خروجك أو تواصلك مع أهلك بشكل يضيّق عليك؟','هل تُجبَر على أمور لا تريدها بالقوة أو التهديد؟','هل راودتك أفكار بإيذاء نفسك أو إنهاء حياتك بسبب ما تمر به؟'];
+const SAFETY=['هل تخاف على سلامتك من شريكك، أي تخشى أن يؤذيك أو يمد يده عليك؟ (تجنّب غضبه أو تفادي المشاكل العادية ليس المقصود هنا)','هل تعرضت لإيذاء جسدي من شريكك (ضرب، دفع، خنق) خلال السنة الأخيرة؟','هل هددك شريكك بالإيذاء أو بأخذ الأبناء أو بالفضيحة؟','هل يتحكم شريكك في هاتفك أو مالك أو خروجك أو تواصلك مع أهلك بشكل يضيّق عليك؟','هل تُجبَر على أمور لا تريدها بالقوة أو التهديد؟','هل راودتك أفكار بإيذاء نفسك أو إنهاء حياتك بسبب ما تمر به؟'];
 
 /* ============ التمارين ============ c: لمن عليه زيادة العطاء، e: لمن يحتاج أن يعبّر عن احتياجه */
 const EX={
@@ -227,7 +227,7 @@ const APP_URL=IN_CLAUDE?'https://claude.ai/artifact/GxiURnegZqcy4aihPtcsHB':loca
 let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const VERSION="1.5";document.getElementById("ver").textContent=VERSION;
+const VERSION="1.6";document.getElementById("ver").textContent=VERSION;
 if("serviceWorker"in navigator&&!IN_CLAUDE){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
@@ -337,7 +337,7 @@ function explainCard(H,W,C,pro){
 <li><b>«محتاج/ة يتسمع ويتطمن»</b> = الطرف ده مش مرتاح في الحتة دي زي شريكه، ومحتاج حد يسمعه ويطمّنه.</li></ul>`;
   const head=`<div class="card"><h2>افهم نتيجتك بالبلدي</h2>
 <p><b>درجتكم ${C.s}:</b> ${bandEg(C.s)}</p>${main}${read}`;
-  if(pro)return head+`<div class="card warn" style="margin:10px 0"><h3 style="margin-top:0">ليه «برنامج الـ 6 أسابيع» مش ظاهر؟</h3><p>في أول الاختبار كان فيه 6 أسئلة أمان (زي الخوف أو الأذى). لما أي طرف يجاوب «نعم» على أي سؤال منهم، التطبيق بيخفي برنامج التمارين والتنازلات <b>عن قصد</b>، لأن التمارين في الحالة دي ممكن تضر أكتر ما تنفع.</p><p>التطبيق ما بيقولش مين جاوب ولا جاوب على إيه، حفاظاً على السرية.</p><p><b>المطلوب دلوقتي:</b> قعدة مع مستشار علاقات زوجية أو مختص نفسي الأول، وهو اللي يحدد التمارين المناسبة ليكم. شوفوا صفحة «تحدث مع مختص» في الرئيسية.</p></div></div>`;
+  if(pro)return head+`<div class="card warn" style="margin:10px 0"><h3 style="margin-top:0">ليه «برنامج الـ 6 أسابيع» مش ظاهر؟</h3><p>في أول الاختبار كان فيه 6 أسئلة أمان (زي الخوف أو الأذى). لما أي طرف يجاوب «نعم» على أي سؤال منهم، التطبيق بيخفي برنامج التمارين والتنازلات <b>عن قصد</b>، لأن التمارين في الحالة دي ممكن تضر أكتر ما تنفع.</p><p>التطبيق ما بيقولش مين جاوب ولا جاوب على إيه، حفاظاً على السرية.</p><p><b>المطلوب دلوقتي:</b> قعدة مع مستشار علاقات زوجية أو مختص نفسي الأول، وهو اللي يحدد التمارين المناسبة ليكم. شوفوا صفحة «تحدث مع مختص» في الرئيسية.</p><p class="note">ولو اللي جاوب «نعم» كان فاهم السؤال غلط (مثلاً قصده إنه بيتجنب الزعل والمشاكل)، يقدر يراجع إجاباته من زرار «راجع إجابات الأمان» في نتيجته هو، ويبعت نتيجته المعدّلة، فيظهر البرنامج عند الاتنين.</p></div></div>`;
   const sec=(t,arr,k)=>arr.length?`<h3>${t}</h3><ul>${li(arr.map(d=>`<b>${d.n.replace(/ \(.*\)/,'')}:</b> ${TIPS[d.id][k]}`))}</ul>`:'';
   const first=hurtW.length>hurtH.length?'الزوج يبدأ':hurtH.length>hurtW.length?'الزوجة تبدأ':'أي واحد فيكم يبدأ';
   return head+
@@ -503,13 +503,20 @@ async function handlePending(){if(!PENDING||!S)return false;const raw=PENDING,p=
     await joinWith(p.o);return true}
   if(!x||x.sid!==p.o.s){view(`<div class="card warn"><p>هذه النتيجة تخص جلسة غير موجودة على هذا الهاتف. تأكد أنك تفتح الرابط على نفس الهاتف والمتصفح الذي أجبت منه.</p></div><button class="b s" onclick="viewHome()">الرئيسية</button>`);return true}
   if(x.stage!=='done'){x.pendingCode=raw;await save();view(`<div class="card"><h2>وصلت نتيجة شريكك ✓</h2><p>حُفظت بأمان. أكمل أسئلتك أنت، وستظهر النتيجة المشتركة فور انتهائك.</p><button class="b" onclick="resume()">متابعة أسئلتي</button></div>`);return true}
-  if(!x.peer){try{await importPeer(raw)}catch(e){view(`<div class="card warn"><p>${esc(typeof e==='string'?e:'تعذّر قراءة الرابط.')}</p></div><button class="b s" onclick="viewHome()">الرئيسية</button>`);return true}}
+  {try{await importPeer(raw)}catch(e){view(`<div class="card warn"><p>${esc(typeof e==='string'?e:'تعذّر قراءة الرابط.')}</p></div><button class="b s" onclick="viewHome()">الرئيسية</button>`);return true}}
   viewDone();return true}
 
-function viewSafety(){const x=S.session;view(`<h1>قبل أن نبدأ</h1><div class="card"><p>هذه الأسئلة لسلامتك أنت فقط. <b>لا تدخل في الدرجة، ولن يعرف شريكك إجاباتك عليها أبداً.</b></p>
+function viewSafety(){const x=S.session;view(`<h1>قبل أن نبدأ</h1><div class="card"><p>هذه الأسئلة لسلامتك أنت فقط. <b>لا تدخل في الدرجة، ولن يعرف شريكك إجاباتك عليها أبداً.</b></p><p class="note">المقصود هنا الخطر الحقيقي فقط (الأذى، التهديد، الإجبار)، وليس الزعل أو الخلافات العادية التي يحاول كل زوجين تفاديها.</p>
 ${SAFETY.map((q,i)=>`<p>${q}</p><div class="yn"><button class="opt ${x.safety[i]===true?'sel':''}" onclick="setSafe(${i},true)">نعم</button><button class="opt ${x.safety[i]===false?'sel':''}" onclick="setSafe(${i},false)">لا</button></div>`).join('')}
 <button class="b" ${x.safety.filter(v=>v!=null).length<SAFETY.length?'disabled':''} onclick="afterSafety()">متابعة</button></div>`)}
 function setSafe(i,v){S.session.safety[i]=v;viewSafety()}
+function reviewSafety(){const x=S.session;view(`<h1>مراجعة إجابات الأمان</h1><div class="card warn"><p><b>مهم:</b> لو فعلاً بتخاف على سلامتك أو حصل أذى أو تهديد أو إجبار، سيب إجابتك زي ما هي. محدش يقدر يشوف إجاباتك دي، ومحدش من حقه يطلب منك تغيّرها.</p></div>
+<div class="card"><p class="note">المقصود الخطر الحقيقي بس، مش الزعل أو الخلافات العادية اللي كل زوجين بيحاولوا يتفادوها.</p>${SAFETY.map((q,i)=>`<p>${q}</p><div class="yn"><button class="opt ${x.safety[i]===true?"sel":""}" onclick="S.session.safety[${i}]=true;reviewSafety()">نعم</button><button class="opt ${x.safety[i]===false?"sel":""}" onclick="S.session.safety[${i}]=false;reviewSafety()">لا</button></div>`).join("")}
+<button class="b" onclick="applySafety()">حفظ</button></div><button class="l" onclick="viewResult()">رجوع للنتيجة</button>`)}
+async function applySafety(){const x=S.session;x.mine.pro=x.safety.some(v=>v);await save();
+  if(x.mine.pro||!x.peerPub)return viewResult();
+  const msg=await myCode();
+  view(`<h1>اتحفظت ✓</h1><div class="card"><h2>ابعت نتيجتك المعدّلة لشريكك</h2><p>علشان «برنامج الـ 6 أسابيع» يظهر عند شريكك كمان، ابعتله الرسالة دي ويفتح الرابط من موبايله. الرسالة فيها الدرجات بس، ومش فيها إجاباتك.</p>${sendBox(msg)}</div><button class="b" onclick="viewResult()">عرض النتيجة</button>`)}
 async function afterSafety(){const x=S.session;if(!x.qs.length){x.qs=buildQs(x.role);x.idx=0}x.stage='q';await save();
   if(x.safety.some(v=>v))return view(`<div class="card warn"><h2>سلامتك أولاً</h2><p>شكراً لصدقك. ما ذكرته مهم، ولا يُعالَج بالتنازلات أو التمارين. نوصيك بالتواصل مع مختص أو جهة حماية موثوقة:</p>${HOTLINES}<p>يمكنك متابعة الأسئلة، وستبقى هذه الإجابات سرية تماماً على هاتفك.</p></div><button class="b" onclick="viewQ()">متابعة الأسئلة</button>`);
   viewQ()}
@@ -540,7 +547,7 @@ function viewResult(){const x=S.session,me=x.mine,pe=x.peer;const H=x.role==='h'
   const myC=DOMS.map(d=>[d.id,me.dom[d.id].c??me.dom[d.id].t]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(a=>a[0]);
   const myE=DOMS.map(d=>[d.id,me.dom[d.id].e??101]).sort((a,b)=>a[1]-b[1]).find(a=>a[1]<60&&!myC.includes(a[0]));
   const items=myC.map(id=>['c',id]).concat(myE?[['e',myE[0]]]:[]);
-  const plan=me.pro?`<div class="card warn"><h2>سلامتك أولاً</h2><p>بناءً على إجاباتك الخاصة، لا نقدّم لك تمارين «تنازل». أولويتك هي سلامتك والتحدث مع مختص.</p>${HOTLINES}</div>`:(pe.pro?"":progCard(H,W,x.sid,x.role));
+  const plan=me.pro?`<div class="card warn"><h2>سلامتك أولاً</h2><p>بناءً على إجاباتك الخاصة، لا نقدّم لك تمارين «تنازل». أولويتك هي سلامتك والتحدث مع مختص.</p>${HOTLINES}<p class="note">فهمت سؤال من أسئلة الأمان بشكل مختلف (مثلاً قصدك إنك بتتجنب الزعل والمشاكل، مش إنك خايف على سلامتك)؟</p><button class="b s" onclick="reviewSafety()">راجع إجابات الأمان</button></div>`:(pe.pro?"":progCard(H,W,x.sid,x.role));
   const spirit=S.spiritual?`<div class="card"><h2>حماية بيتك من الشيطان</h2>${SPIRIT.map(s=>`<h3>${s[0]}</h3><p>${s[1]}</p>`).join('')}</div>`:'';
   view(`<h1>نتيجة علاقتكما</h1>
   <div class="card" style="text-align:center"><div class="gauge" style="background:conic-gradient(${B.c} ${C.s*3.6}deg,#eee 0)"><div style="color:${B.c}">${C.s}</div></div><span class="pill" style="background:${B.c}">${B.n}</span><p style="text-align:right">${B.t}</p>
