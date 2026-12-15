@@ -228,7 +228,7 @@ const APP_URL=IN_CLAUDE?'https://claude.ai/artifact/GxiURnegZqcy4aihPtcsHB':loca
 let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const VERSION="1.9";document.getElementById("ver").textContent=VERSION;
+const VERSION="2.0";document.getElementById("ver").textContent=VERSION;
 if("serviceWorker"in navigator&&!IN_CLAUDE){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
@@ -338,7 +338,7 @@ function explainCard(H,W,C,pro){
 <li><b>«محتاج/ة يتسمع ويتطمن»</b> = الطرف ده مش مرتاح في الحتة دي زي شريكه، ومحتاج حد يسمعه ويطمّنه.</li></ul>`;
   const head=`<div class="card"><h2>افهم نتيجتك بالبلدي</h2>
 <p><b>درجتكم ${C.s}:</b> ${bandEg(C.s)}</p>${main}${read}`;
-  if(pro)return head+`<div class="card warn" style="margin:10px 0"><h3 style="margin-top:0">ليه «برنامج الـ 6 أسابيع» مش ظاهر؟</h3><p>في أول الاختبار كان فيه 6 أسئلة أمان (زي الخوف أو الأذى). لما أي طرف يجاوب «نعم» على أي سؤال منهم، التطبيق بيخفي برنامج التمارين والتنازلات <b>عن قصد</b>، لأن التمارين في الحالة دي ممكن تضر أكتر ما تنفع.</p><p>التطبيق ما بيقولش مين جاوب ولا جاوب على إيه، حفاظاً على السرية.</p><p><b>المطلوب دلوقتي:</b> قعدة مع مستشار علاقات زوجية أو مختص نفسي الأول، وهو اللي يحدد التمارين المناسبة ليكم. شوفوا صفحة «تحدث مع مختص» في الرئيسية.</p><p class="note">ولو اللي جاوب «نعم» كان فاهم السؤال غلط (مثلاً قصده إنه بيتجنب الزعل والمشاكل)، يقدر يراجع إجاباته من زرار «راجع إجابات الأمان» في نتيجته هو، ويبعت نتيجته المعدّلة، فيظهر البرنامج عند الاتنين.</p><button class="b s" onclick="reviewSafety()">راجع إجابات الأمان بتاعتي</button><p class="note">الزرار ده بيعرض إجاباتك انت بس، اللي على الموبايل ده. لو لقيت فيها «نعم» وكان قصدك تجنب الزعل، غيّرها لـ «لا» واحفظ وابعت نتيجتك. ولو كلها «لا»، يبقى انت مش محتاج تعمل حاجة هنا.</p></div></div>`;
+  if(pro)return head+`<div class="card warn" style="margin:10px 0"><h3 style="margin-top:0">ليه «برنامج الـ 6 أسابيع» مش ظاهر؟</h3><p>في أول الاختبار كان فيه 6 أسئلة أمان (زي الخوف أو الأذى). لما أي طرف يجاوب «نعم» على أي سؤال منهم، التطبيق بيخفي برنامج التمارين والتنازلات <b>عن قصد</b>، لأن التمارين في الحالة دي ممكن تضر أكتر ما تنفع.</p><p>التطبيق ما بيقولش مين جاوب ولا جاوب على إيه، حفاظاً على السرية.</p><p><b>المطلوب دلوقتي:</b> قعدة مع مستشار علاقات زوجية أو مختص نفسي الأول، وهو اللي يحدد التمارين المناسبة ليكم. شوفوا صفحة «تحدث مع مختص» في الرئيسية.</p><p class="note">ولو اللي جاوب «نعم» كان فاهم السؤال غلط (مثلاً قصده إنه بيتجنب الزعل والمشاكل)، يقدر يراجع إجاباته من زرار «راجع إجابات الأمان» في نتيجته هو، ويبعت نتيجته المعدّلة، فيظهر البرنامج عند الاتنين.</p><button class="b s" onclick="reviewSafety()">راجع إجابات الأمان بتاعتي</button><p class="note">الزرار ده بيعرض إجاباتك انت بس، اللي على الموبايل ده. لو لقيت فيها «نعم» وكان قصدك تجنب الزعل، غيّرها لـ «لا» واحفظ وابعت نتيجتك. ولو كلها «لا»، يبقى انت مش محتاج تعمل حاجة هنا.</p><p class="note"><b>ملحوظة:</b> تغيير إجابات الأمان ما بيغيّرش الدرجة، هو بس بيظهّر البرنامج. واللي غيّر إجاباته لازم يبعت نتيجته من جديد، والتاني يفتح الرابط. ولو الرابط ما فتحش في التطبيق، يلصق الرسالة من الرئيسية ← «متابعة» ← «وصلتك نتيجة معدّلة».</p></div></div>`;
   const sec=(t,arr,k)=>arr.length?`<h3>${t}</h3><ul>${li(arr.map(d=>`<b>${d.n.replace(/ \(.*\)/,'')}:</b> ${TIPS[d.id][k]}`))}</ul>`:'';
   const first=hurtW.length>hurtH.length?'الزوج يبدأ':hurtH.length>hurtW.length?'الزوجة تبدأ':'أي واحد فيكم يبدأ';
   return head+
@@ -548,9 +548,9 @@ async function viewDone(){const x=S.session;let mine='';
   else mine=`<div class="card"><h2>١. بانتظار شريكك</h2><p>عندما يكمل ${ROLE[other(x.role)]} إجاباته سيرسل لك رابط نتيجته. المسه من واتساب على هذا الهاتف، وسيظهر لك بعدها رابطك لترسله له.</p></div>
   <div class="card"><h2>لم يصل شريكك رابط الدعوة بعد؟</h2><p>أرسله من هنا مرة أخرى. هو نفس دعوتك السابقة لكن في صورة رابط، وإجاباتك محفوظة كما هي.</p>${sendBox(inviteCode())}</div>`;
   const inc=x.mine.inc>=2?`<div class="card warn"><p>لاحظنا تعارضاً في بعض إجاباتك المتشابهة؛ ربما كانت متسرعة. النتيجة ستظهر، لكن خذها بحذر.</p></div>`:'';
-  const peer=x.peer?`<button class="b" onclick="viewResult()">عرض النتيجة</button>`:`<div class="card"><h2>٢. نتيجة ${ROLE[other(x.role)]}</h2><p class="note">المس الرابط الذي يصلك في واتساب، أو الصق الرسالة كاملة هنا:</p><textarea id="pc"></textarea><p class="note" id="err"></p><button class="b" onclick="doImport()">إدخال الكود</button></div>`;
+  const peer=x.peer?`<button class="b" onclick="viewResult()">عرض النتيجة</button><div class="card"><h2>وصلتك نتيجة معدّلة من ${ROLE[other(x.role)]}؟</h2><p class="note">لو ${ROLE[other(x.role)]} غيّر إجابات الأمان وبعتلك نتيجته من جديد، والرابط ما فتحش هنا في التطبيق، الصق الرسالة كاملة هنا علشان النتيجة تتحدّث:</p><textarea id="pc"></textarea><p class="note" id="err"></p><button class="b s" onclick="doImport()">تحديث نتيجة ${ROLE[other(x.role)]}</button></div>`:`<div class="card"><h2>٢. نتيجة ${ROLE[other(x.role)]}</h2><p class="note">المس الرابط الذي يصلك في واتساب، أو الصق الرسالة كاملة هنا:</p><textarea id="pc"></textarea><p class="note" id="err"></p><button class="b" onclick="doImport()">إدخال الكود</button></div>`;
   view(`<h1>أكملت إجاباتك ✓</h1>${inc}${mine}${peer}<button class="l" onclick="viewHome()">الرئيسية</button>`)}
-async function doImport(){try{await importPeer($('#pc').value);viewDone()}catch(e){$('#err').textContent=typeof e==='string'?e:'الكود غير صحيح.'}}
+async function doImport(){try{const had=!!S.session.peer;await importPeer($('#pc').value);had?viewResult():viewDone()}catch(e){$('#err').textContent=typeof e==='string'?e:'الكود غير صحيح.'}}
 
 function viewResult(){const x=S.session,me=x.mine,pe=x.peer;const H=x.role==='h'?me:pe,W=x.role==='h'?pe:me;
   const C=couple(H,W),B=band(C.s);
