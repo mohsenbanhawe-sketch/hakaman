@@ -52,6 +52,8 @@ ul{padding-inline-start:20px;margin:.3em 0}
 </head>
 <body>
 <div id="app"></div>
+<div id="upd" class="dlg" style="display:none;place-items:end center"><div class="card" style="text-align:center"><b>وصلت نسخة جديدة من التطبيق</b><p class="note">إجاباتك ونتيجتك محفوظة ومش هتتأثر.</p><button class="b" onclick="location.reload()">حدّث دلوقتي</button></div></div>
+<p class="note" style="text-align:center;margin:0 0 18px">الإصدار <span id="ver"></span></p>
 <script>
 "use strict";
 /* ============ أدوات ============ */
@@ -225,7 +227,19 @@ const APP_URL=IN_CLAUDE?'https://claude.ai/artifact/GxiURnegZqcy4aihPtcsHB':loca
 let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-if('serviceWorker'in navigator&&!IN_CLAUDE)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const VERSION="1.4";document.getElementById("ver").textContent=VERSION;
+if("serviceWorker"in navigator&&!IN_CLAUDE){
+  const hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
+    r.update().catch(()=>{});
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})});
+  }).catch(()=>{});
+  // لما نسخة جديدة تستلم: نعرض زر التحديث (من غير ما نقطع اللي المستخدم بيعمله)
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl)document.getElementById("upd").style.display="grid"});
+}
+async function checkUpdate(btn){btn.disabled=true;btn.textContent="بيدوّر على تحديث…";
+  try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();}catch(e){}
+  setTimeout(()=>location.reload(),1500)}
 async function doInstall(btn){if(INSTALL){INSTALL.prompt();await INSTALL.userChoice;INSTALL=null;btn.textContent='تم ✓'}else $('#insthelp').style.display='block'}
 function installCard(){if(STANDALONE||IN_CLAUDE)return'';return`<div class="card"><h2>ثبّت التطبيق على هاتفك</h2><p>ليظهر بأيقونة على شاشتك ويعمل بدون إنترنت.</p>
 <button class="b" onclick="doInstall(this)">تثبيت التطبيق</button>
@@ -549,7 +563,7 @@ function viewAbout(){view(`<h1>المصادر وطريقة الحساب</h1><div
 <p>المحاور وأوزانها:</p><ul>${DOMS.map(d=>`<li>${d.n} — ${d.w}%</li>`).join('')}</ul></div><button class="b s" onclick="viewHome()">رجوع</button>`)}
 function viewSettings(){view(`<h1>الإعدادات والخصوصية</h1><div class="card"><label class="chk"><input type="checkbox" ${S.spiritual?'checked':''} onchange="S.spiritual=this.checked;save()"><span>إظهار قسم «حماية بيتك من الشيطان» (آيات وأحاديث صحيحة)</span></label></div>
 <div class="card"><h2>🔒 خصوصيتك</h2><p>كل بياناتك مشفّرة (AES-256) برمزك على هذا الجهاز فقط. لا خادم، ولا حسابات، ولا تتبع. سياسة الأمان في التطبيق تمنع أي اتصال بالإنترنت.</p>
-<button class="b s" onclick="KEY=null;S=null;viewLock()">قفل التطبيق الآن</button><button class="b" style="background:#c0392b" onclick="wipe()">حذف كل بياناتي نهائياً</button></div><button class="l" onclick="viewHome()">رجوع</button>`)}
+<button class="b s" onclick="KEY=null;S=null;viewLock()">قفل التطبيق الآن</button>${("serviceWorker"in navigator&&!IN_CLAUDE)?`<button class="b s" onclick="checkUpdate(this)">دوّر على تحديث للتطبيق (الإصدار ${VERSION})</button>`:""}<button class="b" style="background:#c0392b" onclick="wipe()">حذف كل بياناتي نهائياً</button></div><button class="l" onclick="viewHome()">رجوع</button>`)}
 
 if(!window.crypto||!crypto.subtle)view('<div class="card warn">هذا المتصفح لا يدعم التشفير المطلوب. افتح التطبيق في Chrome أو Safari حديث.</div>');else{try{localStorage.getItem('x');start()}catch(e){view('<div class="card warn">التخزين على هذا الجهاز غير متاح في هذا المتصفح، فلا يمكن حفظ إجاباتك. جرّب متصفحاً آخر أو أوقف وضع التصفح الخاص.</div>')}}
 </script>
