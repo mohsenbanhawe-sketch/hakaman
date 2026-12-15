@@ -1,5 +1,5 @@
 // يحفظ ملفات التطبيق فقط ليعمل بدون إنترنت. لا يرى بياناتك ولا يرسلها لأي مكان.
-const C = 'hakaman-v2';
+const C = 'hakaman-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
