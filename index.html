@@ -11,6 +11,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="حَكَمًا">
 <title>حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا</title>
+<meta name="description" content="تقييم سري لعلاقتك الزوجية: كل واحد من الزوجين يجاوب على موبايله لوحده، والنتيجة تظهر للاتنين مع برنامج تمارين 6 أسابيع. من غير سيرفر، وكل البيانات على موبايلك بس.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohsenbanhawe-sketch.github.io/hakaman/">
+<meta property="og:title" content="حَكَمًا مِّنْ أَهْلِهِ وَحَكَمًا مِّنْ أَهْلِهَا">
+<meta property="og:description" content="تقييم سري لعلاقتك الزوجية: كل واحد من الزوجين يجاوب على موبايله لوحده، والنتيجة تظهر للاتنين مع برنامج تمارين 6 أسابيع. من غير سيرفر، وكل البيانات على موبايلك بس.">
+<meta property="og:image" content="https://mohsenbanhawe-sketch.github.io/hakaman/icon-512.png">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary">
 <meta name="claude:search" content="تطبيق عربي سري لتقييم جودة العلاقة الزوجية، يجيب فيه الزوج والزوجة كل على هاتفه عن أسئلة مستوحاة من أبحاث العلاقات الزوجية. يتبادلان كوداً مشفراً لتظهر درجة العلاقة بالألوان وخريطة المحاور وخطة تمارين لكل طرف. استبيان زوجي، اختبار توافق، استشارة أسرية.">
 <style>:root{color-scheme:only light}.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}.dlg .card{max-width:440px;width:100%}</style>
 <style>
@@ -228,7 +236,7 @@ const APP_URL=IN_CLAUDE?'https://claude.ai/artifact/GxiURnegZqcy4aihPtcsHB':loca
 let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const VERSION="2.1";document.getElementById("ver").textContent=VERSION;
+const VERSION="2.2";document.getElementById("ver").textContent=VERSION;
 if("serviceWorker"in navigator&&!IN_CLAUDE){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
