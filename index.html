@@ -553,7 +553,7 @@ const APP_URL=IN_CLAUDE?'https://claude.ai/artifact/GxiURnegZqcy4aihPtcsHB':loca
 let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const VERSION="3.1";document.getElementById("ver").textContent=VERSION;
+const VERSION="3.2";document.getElementById("ver").textContent=VERSION;
 if("serviceWorker"in navigator&&!IN_CLAUDE){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
@@ -589,18 +589,20 @@ async function importPeer(code){const x=S.session;const p=parseCode(code);if(!p|
 /* ============ اختيار الأسئلة بدون تكرار ============ */
 const byFresh=(pool,seen)=>rnd(pool).sort((a,b)=>(seen[a.id]||0)-(seen[b.id]||0));
 function vOff(id){if(S.vs==null)S.vs=crypto.getRandomValues(new Uint32Array(1))[0];let h=S.vs>>>0;for(const ch of id)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;return h}
-function buildQs(role){
-  const seen=S.seen,out=[],val=[];
+const KID=/أولاد|أبناء|أبنائ|العيال|ولادنا/;
+function buildQs(role,kids){
+  const seen=S.seen,out=[],val=[],nk=kids===false;
+  const vv=i=>nk?i.v.filter(t=>!KID.test(t)):i.v,ok=i=>vv(i).length&&!(nk&&i.rv&&KID.test(i.rv));
   const rvD=rnd(['lm','fa','tt','cf','tc']).slice(0,4);
   for(const d of DOMS){
-    const pool=byFresh(BANK.filter(i=>i.d===d.id&&i.r==='b'),seen),take=[];
+    const pool=byFresh(BANK.filter(i=>i.d===d.id&&i.r==='b'&&ok(i)),seen),take=[];
     if(rvD.includes(d.id)){const r=pool.find(i=>i.rv);take.push(r);val.push(r)}
     for(const t of['e','c'])if(!take.some(i=>i.t===t)){const x=pool.find(i=>i.t===t&&!take.includes(i));if(x)take.push(x)}
     for(const x of pool){if(take.length>=d.k)break;if(!take.includes(x))take.push(x)}
     out.push(...take);
   }
-  out.push(...byFresh(BANK.filter(i=>i.r===role),seen).slice(0,4));
-  const qs=out.map(i=>{const n=seen[i.id]||0;seen[i.id]=n+1;return{key:i.id,d:i.d,t:i.t,rev:i.rev,text:i.v[(n+vOff(i.id))%i.v.length],mc:i.mc?rnd(i.mc):null}});
+  out.push(...byFresh(BANK.filter(i=>i.r===role&&ok(i)),seen).slice(0,4));
+  const qs=out.map(i=>{const n=seen[i.id]||0;seen[i.id]=n+1;return{key:i.id,d:i.d,t:i.t,rev:i.rev,text:vv(i)[(n+vOff(i.id))%vv(i).length],mc:i.mc?rnd(i.mc):null}});
   val.forEach(i=>qs.push({key:'v_'+i.id,ref:i.id,d:i.d,t:'v',text:i.rv}));
   for(let k=0;k<300;k++){const a=rnd(qs);if(a.every((q,i)=>!i||a[i-1].d!==q.d))return a}
   return rnd(qs);
@@ -846,9 +848,11 @@ async function handlePending(){if(!PENDING||!S)return false;const raw=PENDING,p=
   {try{await importPeer(raw)}catch(e){view(`<div class="card warn"><p>${esc(typeof e==='string'?e:'تعذّر قراءة الرابط.')}</p></div><button class="b s" onclick="viewHome()">الرئيسية</button>`);return true}}
   viewDone();return true}
 
-function viewSafety(){const x=S.session;view(`<h1>قبل أن نبدأ</h1><div class="card"><p>هذه الأسئلة لسلامتك أنت فقط. <b>لا تدخل في الدرجة، ولن يعرف شريكك إجاباتك عليها أبداً.</b></p><p class="note">المقصود هنا الخطر الحقيقي فقط (الأذى، التهديد، الإجبار)، وليس الزعل أو الخلافات العادية التي يحاول كل زوجين تفاديها.</p>
+function viewSafety(){const x=S.session;if(x.kids==null&&S.kids!=null)x.kids=S.kids;view(`<h1>قبل أن نبدأ</h1><div class="card"><p>هذه الأسئلة لسلامتك أنت فقط. <b>لا تدخل في الدرجة، ولن يعرف شريكك إجاباتك عليها أبداً.</b></p><p class="note">المقصود هنا الخطر الحقيقي فقط (الأذى، التهديد، الإجبار)، وليس الزعل أو الخلافات العادية التي يحاول كل زوجين تفاديها.</p>
 ${SAFETY.map((q,i)=>`<p>${q}</p><div class="yn"><button class="opt ${x.safety[i]===true?'sel':''}" onclick="setSafe(${i},true)">نعم</button><button class="opt ${x.safety[i]===false?'sel':''}" onclick="setSafe(${i},false)">لا</button></div>`).join('')}
-<button class="b" ${x.safety.filter(v=>v!=null).length<SAFETY.length?'disabled':''} onclick="afterSafety()">متابعة</button></div>`)}
+</div><div class="card"><p><b>سؤال أخير:</b> عندكم أولاد؟</p><p class="note">علشان لو معندكمش، نشيل أسئلة تربية الأولاد.</p><div class="yn"><button class="opt ${x.kids===true?'sel':''}" onclick="setKids(true)">أيوه</button><button class="opt ${x.kids===false?'sel':''}" onclick="setKids(false)">لأ، لسه</button></div>
+<button class="b" ${x.safety.filter(v=>v!=null).length<SAFETY.length||x.kids==null?'disabled':''} onclick="afterSafety()">متابعة</button></div>`)}
+function setKids(v){S.session.kids=v;S.kids=v;viewSafety()}
 function setSafe(i,v){S.session.safety[i]=v;viewSafety()}
 function reviewSafety(){const x=S.session;view(`<h1>مراجعة إجابات الأمان</h1><div class="card warn"><p><b>مهم:</b> لو فعلاً بتخاف على سلامتك أو حصل أذى أو تهديد أو إجبار، سيب إجابتك زي ما هي. محدش يقدر يشوف إجاباتك دي، ومحدش من حقه يطلب منك تغيّرها.</p></div>
 <div class="card"><p class="note">المقصود الخطر الحقيقي بس، مش الزعل أو الخلافات العادية اللي كل زوجين بيحاولوا يتفادوها.</p>${SAFETY.map((q,i)=>`<p>${q}</p><div class="yn"><button class="opt ${x.safety[i]===true?"sel":""}" onclick="S.session.safety[${i}]=true;reviewSafety()">نعم</button><button class="opt ${x.safety[i]===false?"sel":""}" onclick="S.session.safety[${i}]=false;reviewSafety()">لا</button></div>`).join("")}
@@ -857,7 +861,7 @@ async function applySafety(){const x=S.session;x.mine.pro=x.safety.some(v=>v);aw
   if(x.mine.pro||!x.peerPub)return viewResult();
   const msg=await myCode();
   view(`<h1>اتحفظت ✓</h1><div class="card"><h2>ابعت نتيجتك المعدّلة لشريكك</h2><p>علشان «برنامج الـ 6 أسابيع» يظهر عند شريكك كمان، ابعتله الرسالة دي ويفتح الرابط من موبايله. الرسالة فيها الدرجات بس، ومش فيها إجاباتك.</p>${sendBox(msg)}</div><button class="b" onclick="viewResult()">عرض النتيجة</button>`)}
-async function afterSafety(){const x=S.session;if(!x.qs.length){x.qs=buildQs(x.role);x.idx=0}x.stage='q';await save();
+async function afterSafety(){const x=S.session;if(!x.qs.length){x.qs=buildQs(x.role,x.kids);x.idx=0}x.stage='q';await save();
   if(x.safety.some(v=>v))return view(`<div class="card warn"><h2>سلامتك أولاً</h2><p>شكراً لصدقك. ما ذكرته مهم، ولا يُعالَج بالتنازلات أو التمارين. نوصيك بالتواصل مع مختص أو جهة حماية موثوقة:</p>${HOTLINES}<p>يمكنك متابعة الأسئلة، وستبقى هذه الإجابات سرية تماماً على هاتفك.</p></div><button class="b" onclick="viewQ()">متابعة الأسئلة</button>`);
   viewQ()}
 function viewQ(){const x=S.session,q=x.qs[x.idx],n=x.qs.length,a=x.ans[q.key];
